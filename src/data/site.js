@@ -15,33 +15,12 @@ export const siteData = {
     { name: 'YouTube', href: '#youtube', icon: 'youtube' },
   ],
   navigation: {
-    dropdowns: [
-      {
-        label: 'About Us',
-        items: [
-          { label: 'Our Story', to: '/#about' },
-          { label: 'Editorial Team', to: '/#team' },
-          { label: 'Careers', to: '/#careers' },
-        ],
-      },
-      {
-        label: 'SEO Services',
-        items: [
-          { label: 'Guest Posting', to: '/submit-blog' },
-          { label: 'Content Strategy', to: '/#strategy' },
-          { label: 'Link Building', to: '/#links' },
-        ],
-      },
+    links: [
+      { label: 'About Us', to: '/#about' },
+      { label: 'SEO Services', to: '/#strategy' },
+      { label: 'Become an Author', to: '/submit-blog' },
+      { label: 'Offers', to: '/#offers' },
     ],
-    middleLink: { label: 'Become an Author', to: '/submit-blog' },
-    offersDropdown: {
-      label: 'Offers',
-      items: [
-        { label: 'Starter Plan', to: '/#starter' },
-        { label: 'Growth Bundle', to: '/#growth' },
-        { label: 'Enterprise', to: '/#enterprise' },
-      ],
-    },
     bookCall: {
       label: 'Book a Call',
       to: '/#book-call',

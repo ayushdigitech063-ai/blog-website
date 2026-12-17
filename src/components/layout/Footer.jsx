@@ -4,6 +4,7 @@ import {
   FaEnvelope,
   FaFacebookF,
   FaLinkedinIn,
+  FaPenNib,
   FaPhoneAlt,
   FaYoutube,
 } from 'react-icons/fa';
@@ -83,6 +84,16 @@ export default function Footer() {
                 );
               })}
             </div>
+            <div className="pt-2">
+              <Button
+                to="/author/login"
+                variant="primary"
+                className="rounded-full px-5 py-2 shadow-sm"
+              >
+                <FaPenNib className="h-3.5 w-3.5" aria-hidden="true" />
+                <span>Author Login</span>
+              </Button>
+            </div>
           </div>
 
           <div>
@@ -140,43 +151,30 @@ export default function Footer() {
 
           <div className="space-y-4">
             <h3 className="text-[length:var(--text-card)] font-semibold text-white">
-              Contact
+              {footer.newsletter.title}
             </h3>
-            <ul className="space-y-2.5 text-[length:var(--text-small)] text-white/75">
-              <li className="flex items-start gap-2.5">
-                <FaPhoneAlt className="mt-1 h-3.5 w-3.5 shrink-0 text-primary-light" aria-hidden="true" />
-                <span>{contact.phone}</span>
-              </li>
-              <li className="flex items-start gap-2.5">
-                <FaEnvelope className="mt-1 h-3.5 w-3.5 shrink-0 text-primary-light" aria-hidden="true" />
-                <span>{contact.email}</span>
-              </li>
-            </ul>
-
-            <form onSubmit={handleSubscribe} className="space-y-2 pt-2">
-              <label
-                htmlFor="footer-newsletter"
-                className="block text-[length:var(--text-small)] font-medium text-white"
-              >
+            <p className="text-[length:var(--text-small)] text-white/75">
+              Subscribe to get the latest articles and editorial updates.
+            </p>
+            <form onSubmit={handleSubscribe} className="flex gap-2">
+              <label htmlFor="footer-newsletter" className="sr-only">
                 {footer.newsletter.title}
               </label>
-              <div className="flex gap-2">
-                <input
-                  id="footer-newsletter"
-                  type="email"
-                  required
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  placeholder={footer.newsletter.placeholder}
-                  className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-[length:var(--text-small)] text-white placeholder:text-white/50 focus:border-primary-light focus:outline-none"
-                />
-                <button
-                  type="submit"
-                  className="shrink-0 rounded-lg bg-primary px-4 py-2 text-[length:var(--text-small)] font-semibold text-white transition-colors hover:bg-primary-light"
-                >
-                  {footer.newsletter.buttonLabel}
-                </button>
-              </div>
+              <input
+                id="footer-newsletter"
+                type="email"
+                required
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={footer.newsletter.placeholder}
+                className="w-full rounded-lg border border-white/20 bg-white/10 px-3 py-2 text-[length:var(--text-small)] text-white placeholder:text-white/50 focus:border-primary-light focus:outline-none"
+              />
+              <button
+                type="submit"
+                className="shrink-0 rounded-lg bg-primary px-4 py-2 text-[length:var(--text-small)] font-semibold text-white transition-colors hover:bg-primary-light"
+              >
+                {footer.newsletter.buttonLabel}
+              </button>
             </form>
           </div>
         </div>

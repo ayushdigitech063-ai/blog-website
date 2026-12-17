@@ -1,19 +1,43 @@
 import { mockCategories } from '../data/categories';
+import { API_BASE_URL } from './apiClient';
 
 export async function fetchCategories() {
-  const apiUrl = import.meta.env.VITE_API_URL?.trim();
+  return mockCategories;
+}
 
-  if (!apiUrl) {
-    return mockCategories;
-  }
+export async function getAdminCategories() {
+  const response = await fetch(`${API_BASE_URL}/admin/categories/all`, {
+    method: 'GET',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+  });
 
-  const baseUrl = apiUrl.replace(/\/+$/, '');
-  const response = await fetch(`${baseUrl}/categories`);
+  const data = await response.json().catch(() => ({}));
 
   if (!response.ok) {
-    throw new Error(`Failed to fetch categories (${response.status})`);
+    throw new Error(data.message || `Failed to fetch categories (${response.status})`);
   }
 
-  const data = await response.json();
-  return Array.isArray(data) ? data : [];
+  return data.data || [];
+}
+
+export async function createCategory(payload) {
+  const response = await fetch(`${API_BASE_URL}/admin/categories/create`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    credentials: 'include',
+    body: JSON.stringify(payload),
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to create category (${response.status})`);
+  }
+
+  return data.data || data;
 }
