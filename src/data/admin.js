@@ -1,5 +1,10 @@
 export const adminNavItems = [
   {
+    label: 'Dashboard',
+    to: '/admin/dashboard',
+    icon: 'dashboard',
+  },
+  {
     label: 'Category',
     to: '/admin/categories',
     icon: 'category',

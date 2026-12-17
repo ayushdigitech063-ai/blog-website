@@ -1,14 +1,23 @@
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import MainLayout from '../layouts/MainLayout';
-import AdminLayout from '../layouts/AdminLayout';
+import SuperAdminLayout from '../layouts/SuperAdminLayout';
+import RoleLayout from '../layouts/RoleLayout';
 import Home from '../pages/Home';
 import SubmitBlog from '../pages/SubmitBlog';
 import BlogDetail from '../pages/BlogDetail';
 import NotFound from '../pages/NotFound';
-import AdminLogin from '../pages/admin/AdminLogin';
+import SuperAdminDashboard from '../pages/admin/SuperAdminDashboard';
 import AdminCategories from '../pages/admin/AdminCategories';
 import AdminBlogEnquiry from '../pages/admin/AdminBlogEnquiry';
 import AdminUserEnquiry from '../pages/admin/AdminUserEnquiry';
+import RoleLogin from '../pages/role/RoleLogin';
+import AuthorLogin from '../pages/role/AuthorLogin';
+import RoleDashboard from '../pages/role/RoleDashboard';
+import AssignEditors from '../pages/role/AssignEditors';
+import EditorBlogs from '../pages/role/EditorBlogs';
+import EditorMetadata from '../pages/role/EditorMetadata';
+import AuthorBlogs from '../pages/role/AuthorBlogs';
+import BlogForm from '../components/submit-blog/BlogForm';
 
 export default function AppRoutes() {
   return (
@@ -21,12 +30,65 @@ export default function AppRoutes() {
           <Route path="*" element={<NotFound />} />
         </Route>
 
-        <Route path="/admin/login" element={<AdminLogin />} />
-        <Route path="/admin" element={<AdminLayout />}>
-          <Route index element={<Navigate to="/admin/categories" replace />} />
+        <Route path="/login" element={<RoleLogin />} />
+        <Route path="/admin/login" element={<RoleLogin />} />
+        <Route path="/admin" element={<SuperAdminLayout />}>
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={<SuperAdminDashboard />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="blog-enquiry" element={<AdminBlogEnquiry />} />
           <Route path="user-enquiry" element={<AdminUserEnquiry />} />
+        </Route>
+
+        <Route path="/role/login" element={<RoleLogin />} />
+        <Route path="/author/login" element={<AuthorLogin />} />
+
+        <Route path="/role/admin" element={<RoleLayout role="admin" />}>
+          <Route index element={<Navigate to="/role/admin/dashboard" replace />} />
+          <Route
+            path="dashboard"
+            element={
+              <RoleDashboard
+                roleTitle="Admin"
+                description="Assign editors and manage categories and enquiries."
+              />
+            }
+          />
+          <Route path="assign-editors" element={<AssignEditors />} />
+          <Route path="categories" element={<AdminCategories />} />
+          <Route path="blog-enquiry" element={<AdminBlogEnquiry />} />
+          <Route path="user-enquiry" element={<AdminUserEnquiry />} />
+        </Route>
+
+        <Route path="/role/editor" element={<RoleLayout role="editor" />}>
+          <Route index element={<Navigate to="/role/editor/dashboard" replace />} />
+          <Route
+            path="dashboard"
+            element={
+              <RoleDashboard
+                roleTitle="Editor"
+                description="Post blogs, update others' blogs, and manage page metadata."
+              />
+            }
+          />
+          <Route path="blogs" element={<EditorBlogs />} />
+          <Route path="post-blog" element={<BlogForm />} />
+          <Route path="metadata" element={<EditorMetadata />} />
+        </Route>
+
+        <Route path="/role/author" element={<RoleLayout role="author" />}>
+          <Route index element={<Navigate to="/role/author/dashboard" replace />} />
+          <Route
+            path="dashboard"
+            element={
+              <RoleDashboard
+                roleTitle="Author"
+                description="Submit new blogs and edit your own submissions."
+              />
+            }
+          />
+          <Route path="blogs" element={<AuthorBlogs />} />
+          <Route path="submit-blog" element={<BlogForm />} />
         </Route>
       </Routes>
     </BrowserRouter>
