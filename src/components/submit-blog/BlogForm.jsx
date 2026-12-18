@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+import toast from 'react-hot-toast';
 import { Editor } from '@tinymce/tinymce-react';
 import {
   FaCloudUploadAlt,
@@ -13,13 +14,14 @@ import {
   FaTrash,
   FaUser,
 } from 'react-icons/fa';
-import { submitBlogData } from '../../data/submitBlog';
-import { useCategories } from '../../hooks/useCategories';
+import { getPublicCategories } from '../../services/categoryService';
+import { submitGuestBlog, uploadEditorImage } from '../../services/guestBlogService';
 import { validateBlogSubmission } from '../../validations/blogSubmissionSchema';
 import Button from '../ui/Button';
+import Loader from '../ui/Loader';
 
 export default function BlogForm() {
-  const { categories } = useCategories();
+  const [categories, setCategories] = useState([]);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -39,9 +41,29 @@ export default function BlogForm() {
   });
   const [errors, setErrors] = useState({});
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
 
-  const subcategories = form.category
-    ? submitBlogData.subcategoriesByCategory[form.category] || []
+  useEffect(() => {
+    let active = true;
+    async function loadCategories() {
+      try {
+        const data = await getPublicCategories();
+        if (active) {
+          setCategories(Array.isArray(data) ? data : []);
+        }
+      } catch {
+        // Keep empty if fetch fails
+      }
+    }
+    loadCategories();
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const selectedCategoryObj = categories.find((c) => c._id === form.category);
+  const subcategories = Array.isArray(selectedCategoryObj?.subCategories)
+    ? selectedCategoryObj.subCategories
     : [];
 
   const handleChange = (field) => (e) => {
@@ -87,16 +109,75 @@ export default function BlogForm() {
     }));
   };
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     const validation = validateBlogSubmission(form);
     if (!validation.success) {
       setErrors(validation.errors);
       setSubmitted(false);
+      toast.error('Please fix the highlighted form errors');
       return;
     }
+
     setErrors({});
-    setSubmitted(true);
+    setSubmitting(true);
+    try {
+      const formData = new FormData();
+      formData.append('name', form.name.trim());
+      formData.append('email', form.email.trim());
+      formData.append('phone', form.phone.trim());
+      formData.append(
+        'categories',
+        JSON.stringify([
+          {
+            category: form.category,
+            subcategories: form.subcategory ? [form.subcategory] : [],
+          },
+        ])
+      );
+      formData.append('shortDescription', form.shortDescription.trim());
+      formData.append('content', form.content);
+      formData.append('seoTitle', form.seoTitle.trim());
+      formData.append('focusKeyword', form.focusKeyword.trim());
+      formData.append('suggestedSlug', form.suggestedSlug.trim());
+      formData.append('metaDescription', form.metaDescription.trim());
+      formData.append('featuredImageSize', form.imageSize);
+      formData.append('agreedToTerms', String(form.agreed));
+
+      const validFaqs = form.faqs.filter(
+        (f) => f.question.trim() || f.answer.trim()
+      );
+      formData.append('faqs', JSON.stringify(validFaqs));
+
+      if (form.image) {
+        formData.append('featuredImage', form.image);
+      }
+
+      await submitGuestBlog(formData);
+      toast.success('Guest blog submitted successfully!');
+      setSubmitted(true);
+      setForm({
+        name: '',
+        email: '',
+        phone: '',
+        category: '',
+        subcategory: '',
+        shortDescription: '',
+        content: '',
+        seoTitle: '',
+        focusKeyword: '',
+        metaDescription: '',
+        suggestedSlug: '',
+        faqs: [{ question: '', answer: '' }],
+        image: null,
+        imageSize: 'original',
+        agreed: false,
+      });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to submit blog');
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   const inputBaseClass =
@@ -230,7 +311,7 @@ export default function BlogForm() {
               >
                 <option value="">Select category</option>
                 {categories.map((cat) => (
-                  <option key={cat.id} value={cat.slug}>
+                  <option key={cat._id} value={cat._id}>
                     {cat.name}
                   </option>
                 ))}
@@ -265,8 +346,8 @@ export default function BlogForm() {
                   {form.category ? 'Select subcategory' : 'Select category first'}
                 </option>
                 {subcategories.map((sub) => (
-                  <option key={sub} value={sub}>
-                    {sub}
+                  <option key={sub._id} value={sub._id}>
+                    {sub.name}
                   </option>
                 ))}
               </select>
@@ -331,6 +412,9 @@ export default function BlogForm() {
                 toolbar:
                   'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | removeformat',
                 placeholder: 'Write your blog content here...',
+                images_upload_handler: async (blobInfo) => {
+                  return uploadEditorImage(blobInfo.blob(), blobInfo.filename());
+                },
                 content_style:
                   'body { font-family: Figtree, sans-serif; font-size: 14px; color: #0f172a; }',
               }}
@@ -588,9 +672,18 @@ export default function BlogForm() {
         </div>
 
         <div>
-          <Button type="submit" variant="primary" className="rounded-full px-7 py-3">
-            <FaPaperPlane className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Submit Blog</span>
+          <Button
+            type="submit"
+            disabled={submitting}
+            variant="primary"
+            className="rounded-full px-7 py-3 disabled:opacity-60"
+          >
+            {submitting ? (
+              <Loader size="sm" />
+            ) : (
+              <FaPaperPlane className="h-3.5 w-3.5" aria-hidden="true" />
+            )}
+            <span>{submitting ? 'Submitting...' : 'Submit Blog'}</span>
           </Button>
         </div>
       </form>

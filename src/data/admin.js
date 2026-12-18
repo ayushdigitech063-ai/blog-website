@@ -1,22 +1,27 @@
 export const adminNavItems = [
   {
     label: 'Dashboard',
-    to: '/admin/dashboard',
+    to: '/supper-admin/dashboard',
     icon: 'dashboard',
   },
   {
+    label: 'User Management',
+    to: '/supper-admin/users',
+    icon: 'user',
+  },
+  {
     label: 'Category',
-    to: '/admin/categories',
+    to: '/supper-admin/categories',
     icon: 'category',
   },
   {
     label: 'Blog Enquiry',
-    to: '/admin/blog-enquiry',
+    to: '/supper-admin/blog-enquiry',
     icon: 'blog',
   },
   {
     label: 'User Enquiry',
-    to: '/admin/user-enquiry',
+    to: '/supper-admin/user-enquiry',
     icon: 'user',
   },
 ];

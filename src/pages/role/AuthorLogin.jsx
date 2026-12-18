@@ -8,6 +8,7 @@ import {
   FaPenNib,
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import Button from '../../components/ui/Button';
 
 export default function AuthorLogin() {
@@ -18,7 +19,8 @@ export default function AuthorLogin() {
 
   const handleSubmit = (e) => {
     e.preventDefault();
-    navigate('/role/author/dashboard', { replace: true });
+    toast.success('Logged in as Author');
+    navigate('/author/dashboard', { replace: true });
   };
 
   return (

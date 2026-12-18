@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   FaBookOpen,
   FaEnvelopeOpenText,
@@ -8,8 +9,10 @@ import {
   FaUsers,
 } from 'react-icons/fa';
 import { NavLink, Link, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { adminNavItems } from '../../data/admin';
 import { logoutSuperAdmin } from '../../services/superAdminAuthService';
+import Loader from '../ui/Loader';
 
 const NAV_ICONS = {
   dashboard: FaTachometerAlt,
@@ -20,20 +23,25 @@ const NAV_ICONS = {
 
 export default function SuperAdminSidebar({ isOpen, onClose }) {
   const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
 
   const handleLogout = async () => {
+    setLoggingOut(true);
     try {
       await logoutSuperAdmin();
+      toast.success('Logged out successfully');
     } catch {
-      // Redirect to login even if session already expired
+      toast.error('Session expired');
     } finally {
+      setLoggingOut(false);
       onClose?.();
-      navigate('/admin/login', { replace: true });
+      navigate('/supper-admin/login', { replace: true });
     }
   };
 
   return (
     <>
+      {loggingOut && <Loader fullScreen text="Logging out..." />}
       {isOpen && (
         <div
           className="fixed inset-0 z-40 bg-navy/50 lg:hidden"
@@ -49,7 +57,7 @@ export default function SuperAdminSidebar({ isOpen, onClose }) {
       >
         <div className="flex h-20 items-center justify-between border-b border-white/10 px-6">
           <Link
-            to="/admin/categories"
+            to="/supper-admin/dashboard"
             className="flex items-center gap-2.5 text-[length:var(--text-card)] font-bold text-white"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">

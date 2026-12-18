@@ -7,16 +7,16 @@ import {
   FaPlayCircle,
   FaUsers,
 } from 'react-icons/fa';
-import { homeData } from '../../data/home';
 import bannerImg from '../../assets/banner.jpeg';
+import { homeData } from '../../data/home';
 import Button from '../ui/Button';
 import Container from '../ui/Container';
 
 const ORBIT_ICONS = {
-  globe: FaGlobe,
+  article: FaGlobe,
   headset: FaHeadset,
   users: FaUsers,
-  check: FaCheckCircle,
+  bolt: FaCheckCircle,
 };
 
 function OrbitCard({ card, className = '' }) {
@@ -25,7 +25,7 @@ function OrbitCard({ card, className = '' }) {
     <div
       className={`flex items-center gap-3 rounded-xl border border-border bg-white px-4 py-3 shadow-md ${className}`}
     >
-      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary">
+      <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-light-blue text-primary">
         <Icon className="h-4 w-4" aria-hidden="true" />
       </span>
       <div className="min-w-0">
@@ -42,10 +42,10 @@ function OrbitCard({ card, className = '' }) {
 
 export default function HeroBanner() {
   const { hero, stats } = homeData;
-  const topCard = stats.orbitCards.find((c) => c.position === 'top');
-  const leftCard = stats.orbitCards.find((c) => c.position === 'left');
-  const rightCard = stats.orbitCards.find((c) => c.position === 'right');
-  const bottomCard = stats.orbitCards.find((c) => c.position === 'bottom');
+  const topCard = stats.orbitCards[0];
+  const leftCard = stats.orbitCards[3];
+  const rightCard = stats.orbitCards[1];
+  const bottomCard = stats.orbitCards[2];
 
   return (
     <section className="relative overflow-hidden pb-16 pt-10 lg:min-h-[540px] lg:pb-20 lg:pt-12">
@@ -55,14 +55,14 @@ export default function HeroBanner() {
         aria-hidden="true"
       />
       <div
-        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/80 via-white/45 to-transparent"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-r from-white/85 via-white/50 to-transparent"
         aria-hidden="true"
       />
 
       <Container className="relative z-10">
         <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
           <div className="space-y-6 lg:col-span-6">
-            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-1.5 text-[length:var(--text-small)] font-medium text-navy shadow-xs">
+            <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-1.5 text-[length:var(--text-small)] font-semibold text-primary shadow-xs">
               <FaFileAlt className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>{hero.pill}</span>
             </span>
@@ -87,19 +87,19 @@ export default function HeroBanner() {
               </span>
             </h1>
 
-            <p className="max-w-xl text-[length:var(--text-body)] text-black">
+            <p className="max-w-xl text-[length:var(--text-body)] text-muted">
               {hero.description}
             </p>
 
             <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Button to={hero.primaryCta.to} variant="primary" className="rounded-full px-6 py-3">
+              <Button href="#category-blogs" variant="primary" className="rounded-full px-6 py-3">
                 <span>{hero.primaryCta.label}</span>
                 <FaArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
               <Button
                 to={hero.secondaryCta.to}
                 variant="outline-primary"
-                className="rounded-full border-navy/25 bg-white px-6 py-3 text-navy hover:border-primary hover:bg-primary/5"
+                className="rounded-full border-navy/25 bg-white px-6 py-3 text-navy hover:border-primary hover:bg-light-blue"
               >
                 <FaPlayCircle className="h-4 w-4 text-navy" aria-hidden="true" />
                 <span>{hero.secondaryCta.label}</span>
@@ -114,10 +114,10 @@ export default function HeroBanner() {
 
               <div className="relative z-10 flex h-40 w-40 flex-col items-center justify-center rounded-full bg-gradient-to-br from-primary to-primary-light text-center text-white shadow-xl ring-4 ring-white/50">
                 <span className="text-[length:var(--text-page)] font-bold leading-none">
-                  {stats.circle.value}
+                  100%
                 </span>
                 <span className="mt-1 text-[length:var(--text-card)] font-medium text-white/90">
-                  {stats.circle.label}
+                  Indexing
                 </span>
               </div>
 

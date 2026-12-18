@@ -7,6 +7,7 @@ import SubmitBlog from '../pages/SubmitBlog';
 import BlogDetail from '../pages/BlogDetail';
 import NotFound from '../pages/NotFound';
 import SuperAdminDashboard from '../pages/admin/SuperAdminDashboard';
+import UserManagement from '../pages/admin/UserManagement';
 import AdminCategories from '../pages/admin/AdminCategories';
 import AdminBlogEnquiry from '../pages/admin/AdminBlogEnquiry';
 import AdminUserEnquiry from '../pages/admin/AdminUserEnquiry';
@@ -31,20 +32,22 @@ export default function AppRoutes() {
         </Route>
 
         <Route path="/login" element={<RoleLogin />} />
+        <Route path="/supper-admin/login" element={<RoleLogin />} />
         <Route path="/admin/login" element={<RoleLogin />} />
-        <Route path="/admin" element={<SuperAdminLayout />}>
-          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="/seo-manager/login" element={<RoleLogin />} />
+        <Route path="/author/login" element={<AuthorLogin />} />
+
+        <Route path="/supper-admin" element={<SuperAdminLayout />}>
+          <Route index element={<Navigate to="/supper-admin/dashboard" replace />} />
           <Route path="dashboard" element={<SuperAdminDashboard />} />
+          <Route path="users" element={<UserManagement isSuperAdmin />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="blog-enquiry" element={<AdminBlogEnquiry />} />
           <Route path="user-enquiry" element={<AdminUserEnquiry />} />
         </Route>
 
-        <Route path="/role/login" element={<RoleLogin />} />
-        <Route path="/author/login" element={<AuthorLogin />} />
-
-        <Route path="/role/admin" element={<RoleLayout role="admin" />}>
-          <Route index element={<Navigate to="/role/admin/dashboard" replace />} />
+        <Route path="/admin" element={<RoleLayout role="admin" />}>
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
           <Route
             path="dashboard"
             element={
@@ -55,18 +58,19 @@ export default function AppRoutes() {
             }
           />
           <Route path="assign-editors" element={<AssignEditors />} />
+          <Route path="users" element={<UserManagement />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="blog-enquiry" element={<AdminBlogEnquiry />} />
           <Route path="user-enquiry" element={<AdminUserEnquiry />} />
         </Route>
 
-        <Route path="/role/editor" element={<RoleLayout role="editor" />}>
-          <Route index element={<Navigate to="/role/editor/dashboard" replace />} />
+        <Route path="/seo-manager" element={<RoleLayout role="seo_manager" />}>
+          <Route index element={<Navigate to="/seo-manager/dashboard" replace />} />
           <Route
             path="dashboard"
             element={
               <RoleDashboard
-                roleTitle="Editor"
+                roleTitle="Editor (SEO)"
                 description="Post blogs, update others' blogs, and manage page metadata."
               />
             }
@@ -76,8 +80,8 @@ export default function AppRoutes() {
           <Route path="metadata" element={<EditorMetadata />} />
         </Route>
 
-        <Route path="/role/author" element={<RoleLayout role="author" />}>
-          <Route index element={<Navigate to="/role/author/dashboard" replace />} />
+        <Route path="/author" element={<RoleLayout role="author" />}>
+          <Route index element={<Navigate to="/author/dashboard" replace />} />
           <Route
             path="dashboard"
             element={

@@ -19,7 +19,7 @@ export default function AuthorBlogs() {
           </p>
         </div>
 
-        <Button to="/role/author/submit-blog" variant="primary" className="rounded-full">
+        <Button to="/author/submit-blog" variant="primary" className="rounded-full">
           <FaPlus className="h-3.5 w-3.5" aria-hidden="true" />
           <span>Submit Blog</span>
         </Button>
