@@ -35,8 +35,15 @@ export function logoutSuperAdmin(role = 'super_admin') {
   });
 }
 
+const REFRESH_ENDPOINTS = {
+  super_admin: '/admin/auth/super-admin/refresh-token',
+  admin: '/admin/auth/admin/refresh-token',
+  seo_manager: '/admin/auth/seo-manager/refresh-token',
+};
+
 export function refreshAdminSession(role = 'super_admin') {
-  return authFetch('/admin/auth/refresh-token', {
+  const endpoint = REFRESH_ENDPOINTS[role] || REFRESH_ENDPOINTS.super_admin;
+  return authFetch(endpoint, {
     method: 'POST',
     body: JSON.stringify({ role }),
   });

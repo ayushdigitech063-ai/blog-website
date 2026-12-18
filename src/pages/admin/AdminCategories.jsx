@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FaPlus } from 'react-icons/fa';
 import CreateCategoryModal from '../../components/admin/CreateCategoryModal';
 import Button from '../../components/ui/Button';
+import Loader from '../../components/ui/Loader';
 import { getAdminCategories } from '../../services/categoryService';
 
 export default function AdminCategories() {
@@ -54,9 +55,9 @@ export default function AdminCategories() {
         </div>
 
         {loading && (
-          <p className="py-8 text-center text-[length:var(--text-small)] text-muted">
-            Loading categories...
-          </p>
+          <div className="flex justify-center py-8">
+            <Loader text="Loading categories..." />
+          </div>
         )}
 
         {!loading && error && (
@@ -110,7 +111,9 @@ export default function AdminCategories() {
                       </span>
                     </td>
                     <td className="px-4 py-3 text-navy">{cat.navbarOrder ?? '—'}</td>
-                    <td className="px-4 py-3 text-navy">{cat.subcategories?.length ?? 0}</td>
+                    <td className="px-4 py-3 text-navy">
+                      {cat.subCategories?.length ?? cat.subcategories?.length ?? 0}
+                    </td>
                     <td className="px-4 py-3">
                       <span
                         className={`inline-block rounded-full px-2.5 py-0.5 font-medium ${

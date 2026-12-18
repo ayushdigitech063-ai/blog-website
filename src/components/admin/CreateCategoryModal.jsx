@@ -1,21 +1,27 @@
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 import { FaPlus, FaTimes, FaTrash } from 'react-icons/fa';
 import { createCategory } from '../../services/categoryService';
 import { validateCreateCategory } from '../../validations/categorySchema';
 import Button from '../ui/Button';
+import Loader from '../ui/Loader';
 
 const INITIAL_FORM = {
   name: '',
   description: '',
-  parentCategory: '',
   showInNavbar: false,
   navbarOrder: '',
-  subcategories: [],
+  subCategories: [],
+  seoMeta: {
+    metaTitle: '',
+    metaDescription: '',
+  },
 };
 
-export default function CreateCategoryModal({ isOpen, onClose, parentOptions, onCreated }) {
+export default function CreateCategoryModal({ isOpen, onClose, onCreated }) {
   const [form, setForm] = useState(INITIAL_FORM);
   const [subName, setSubName] = useState('');
+  const [subDesc, setSubDesc] = useState('');
   const [formErrors, setFormErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -27,22 +33,27 @@ export default function CreateCategoryModal({ isOpen, onClose, parentOptions, on
     if (!trimmed) return;
     setForm((prev) => ({
       ...prev,
-      subcategories: [...prev.subcategories, { name: trimmed, description: '' }],
+      subCategories: [
+        ...prev.subCategories,
+        { name: trimmed, description: subDesc.trim() },
+      ],
     }));
     setSubName('');
-    setFormErrors((prev) => ({ ...prev, subcategories: undefined }));
+    setSubDesc('');
+    setFormErrors((prev) => ({ ...prev, subCategories: undefined }));
   };
 
   const handleRemoveSubcategory = (index) => {
     setForm((prev) => ({
       ...prev,
-      subcategories: prev.subcategories.filter((_, idx) => idx !== index),
+      subCategories: prev.subCategories.filter((_, idx) => idx !== index),
     }));
   };
 
   const handleClose = () => {
     setForm(INITIAL_FORM);
     setSubName('');
+    setSubDesc('');
     setFormErrors({});
     setSubmitError('');
     onClose();
@@ -55,13 +66,16 @@ export default function CreateCategoryModal({ isOpen, onClose, parentOptions, on
     const payload = {
       name: form.name,
       description: form.description,
-      parentCategory: form.parentCategory || null,
+      subCategories: form.subCategories,
       showInNavbar: form.showInNavbar,
       navbarOrder:
         form.showInNavbar && form.navbarOrder !== ''
           ? Number(form.navbarOrder)
           : null,
-      subcategories: form.subcategories,
+      seoMeta: {
+        metaTitle: form.seoMeta.metaTitle,
+        metaDescription: form.seoMeta.metaDescription,
+      },
     };
 
     const validation = validateCreateCategory(payload);
@@ -74,16 +88,23 @@ export default function CreateCategoryModal({ isOpen, onClose, parentOptions, on
     setSubmitting(true);
     try {
       await createCategory(validation.data);
+      toast.success('Category created successfully');
       setForm(INITIAL_FORM);
       setSubName('');
+      setSubDesc('');
       onCreated?.();
       onClose();
     } catch (err) {
-      setSubmitError(err instanceof Error ? err.message : 'Failed to create category');
+      const msg = err instanceof Error ? err.message : 'Failed to create category';
+      setSubmitError(msg);
+      toast.error(msg);
     } finally {
       setSubmitting(false);
     }
   };
+
+  const inputClass =
+    'w-full rounded-lg border border-border bg-white px-3.5 py-2 text-[length:var(--text-small)] text-navy placeholder:text-muted focus:border-primary focus:outline-none';
 
   return (
     <div
@@ -102,7 +123,7 @@ export default function CreateCategoryModal({ isOpen, onClose, parentOptions, on
               Create Category
             </h3>
             <p className="text-[length:var(--text-small)] text-muted">
-              Add a new category or subcategory
+              Add a new category with subcategories and SEO metadata
             </p>
           </div>
           <button
@@ -137,47 +158,12 @@ export default function CreateCategoryModal({ isOpen, onClose, parentOptions, on
                 setForm((prev) => ({ ...prev, name: e.target.value }));
                 setFormErrors((prev) => ({ ...prev, name: undefined }));
               }}
-              placeholder="e.g. SEO"
-              className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-[length:var(--text-small)] text-navy placeholder:text-muted focus:border-primary focus:outline-none"
+              placeholder="e.g. Development"
+              className={inputClass}
             />
             {formErrors.name && (
               <p className="mt-1 text-[length:var(--text-small)] text-red-600">
                 {formErrors.name}
-              </p>
-            )}
-          </div>
-
-          <div>
-            <label
-              htmlFor="modal-cat-parent"
-              className="mb-1 block text-[length:var(--text-small)] font-semibold text-navy"
-            >
-              Parent Category (Optional)
-            </label>
-            <select
-              id="modal-cat-parent"
-              value={form.parentCategory}
-              onChange={(e) => {
-                setForm((prev) => ({ ...prev, parentCategory: e.target.value }));
-                setFormErrors((prev) => ({
-                  ...prev,
-                  parentCategory: undefined,
-                  showInNavbar: undefined,
-                  subcategories: undefined,
-                }));
-              }}
-              className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-[length:var(--text-small)] text-navy focus:border-primary focus:outline-none"
-            >
-              <option value="">None (Main Category)</option>
-              {parentOptions.map((cat) => (
-                <option key={cat._id} value={cat._id}>
-                  {cat.name}
-                </option>
-              ))}
-            </select>
-            {formErrors.parentCategory && (
-              <p className="mt-1 text-[length:var(--text-small)] text-red-600">
-                {formErrors.parentCategory}
               </p>
             )}
           </div>
@@ -198,7 +184,7 @@ export default function CreateCategoryModal({ isOpen, onClose, parentOptions, on
                 setFormErrors((prev) => ({ ...prev, description: undefined }));
               }}
               placeholder="Short category description"
-              className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-[length:var(--text-small)] text-navy placeholder:text-muted focus:border-primary focus:outline-none"
+              className={inputClass}
             />
             {formErrors.description && (
               <p className="mt-1 text-[length:var(--text-small)] text-red-600">
@@ -246,59 +232,59 @@ export default function CreateCategoryModal({ isOpen, onClose, parentOptions, on
                   setFormErrors((prev) => ({ ...prev, navbarOrder: undefined }));
                 }}
                 placeholder="1"
-                className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-[length:var(--text-small)] text-navy placeholder:text-muted focus:border-primary focus:outline-none disabled:bg-background disabled:text-muted"
+                className={`${inputClass} disabled:bg-background disabled:text-muted`}
               />
             </div>
           </div>
 
-          {formErrors.showInNavbar && (
-            <p className="text-[length:var(--text-small)] text-red-600">
-              {formErrors.showInNavbar}
-            </p>
-          )}
           {formErrors.navbarOrder && (
             <p className="text-[length:var(--text-small)] text-red-600">
               {formErrors.navbarOrder}
             </p>
           )}
 
-          <div>
-            <label
-              htmlFor="modal-cat-sub"
-              className="mb-1 block text-[length:var(--text-small)] font-semibold text-navy"
-            >
+          <div className="space-y-2 rounded-xl border border-border bg-background p-4">
+            <label className="block text-[length:var(--text-small)] font-semibold text-navy">
               Subcategories (Optional)
             </label>
-            <div className="flex gap-2">
+            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
               <input
-                id="modal-cat-sub"
                 type="text"
                 value={subName}
                 onChange={(e) => setSubName(e.target.value)}
-                placeholder="Add subcategory name"
-                className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-[length:var(--text-small)] text-navy placeholder:text-muted focus:border-primary focus:outline-none"
+                placeholder="Subcategory name"
+                className={inputClass}
               />
-              <Button
-                type="button"
-                variant="outline-primary"
-                onClick={handleAddSubcategory}
-                className="shrink-0"
-              >
-                <FaPlus className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Add</span>
-              </Button>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={subDesc}
+                  onChange={(e) => setSubDesc(e.target.value)}
+                  placeholder="Description (optional)"
+                  className={inputClass}
+                />
+                <Button
+                  type="button"
+                  variant="outline-primary"
+                  onClick={handleAddSubcategory}
+                  className="shrink-0 bg-white"
+                >
+                  <FaPlus className="h-3.5 w-3.5" aria-hidden="true" />
+                  <span>Add</span>
+                </Button>
+              </div>
             </div>
-            {formErrors.subcategories && (
+            {formErrors.subCategories && (
               <p className="mt-1 text-[length:var(--text-small)] text-red-600">
-                {formErrors.subcategories}
+                {formErrors.subCategories}
               </p>
             )}
-            {form.subcategories.length > 0 && (
+            {form.subCategories.length > 0 && (
               <div className="mt-2 flex flex-wrap gap-2">
-                {form.subcategories.map((sub, idx) => (
+                {form.subCategories.map((sub, idx) => (
                   <span
                     key={`${sub.name}-${idx}`}
-                    className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1 text-[length:var(--text-small)] text-navy"
+                    className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-3 py-1 text-[length:var(--text-small)] text-navy"
                   >
                     <span>{sub.name}</span>
                     <button
@@ -315,6 +301,57 @@ export default function CreateCategoryModal({ isOpen, onClose, parentOptions, on
             )}
           </div>
 
+          <div className="space-y-3 rounded-xl border border-border bg-background p-4">
+            <p className="text-[length:var(--text-small)] font-semibold text-navy">
+              SEO Meta (Optional)
+            </p>
+            <div>
+              <input
+                type="text"
+                maxLength={70}
+                value={form.seoMeta.metaTitle}
+                onChange={(e) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    seoMeta: { ...prev.seoMeta, metaTitle: e.target.value },
+                  }));
+                  setFormErrors((prev) => ({ ...prev, 'seoMeta.metaTitle': undefined }));
+                }}
+                placeholder="Meta Title (max 70 chars)"
+                className={inputClass}
+              />
+              {formErrors['seoMeta.metaTitle'] && (
+                <p className="mt-1 text-[length:var(--text-small)] text-red-600">
+                  {formErrors['seoMeta.metaTitle']}
+                </p>
+              )}
+            </div>
+            <div>
+              <textarea
+                rows={2}
+                maxLength={160}
+                value={form.seoMeta.metaDescription}
+                onChange={(e) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    seoMeta: { ...prev.seoMeta, metaDescription: e.target.value },
+                  }));
+                  setFormErrors((prev) => ({
+                    ...prev,
+                    'seoMeta.metaDescription': undefined,
+                  }));
+                }}
+                placeholder="Meta Description (max 160 chars)"
+                className={inputClass}
+              />
+              {formErrors['seoMeta.metaDescription'] && (
+                <p className="mt-1 text-[length:var(--text-small)] text-red-600">
+                  {formErrors['seoMeta.metaDescription']}
+                </p>
+              )}
+            </div>
+          </div>
+
           <div className="flex items-center justify-end gap-3 border-t border-border pt-4">
             <Button type="button" variant="outline-primary" onClick={handleClose}>
               Cancel
@@ -325,7 +362,8 @@ export default function CreateCategoryModal({ isOpen, onClose, parentOptions, on
               variant="primary"
               className="rounded-full px-6 disabled:opacity-60"
             >
-              {submitting ? 'Creating...' : 'Create Category'}
+              {submitting ? <Loader size="sm" /> : null}
+              <span>{submitting ? 'Creating...' : 'Create Category'}</span>
             </Button>
           </div>
         </form>

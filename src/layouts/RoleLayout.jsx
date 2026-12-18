@@ -1,10 +1,56 @@
-import { useState } from 'react';
-import { Outlet } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Navigate, Outlet } from 'react-router-dom';
 import RoleSidebar from '../components/role/RoleSidebar';
 import RoleTopBar from '../components/role/RoleTopBar';
+import Loader from '../components/ui/Loader';
+import { refreshAdminSession } from '../services/superAdminAuthService';
+
+const BACKEND_ROLE_MAP = {
+  admin: 'admin',
+  seo_manager: 'seo_manager',
+  author: 'author',
+};
 
 export default function RoleLayout({ role }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [status, setStatus] = useState(() =>
+    role === 'author' ? 'authenticated' : 'checking'
+  );
+
+  useEffect(() => {
+    if (role === 'author') return;
+
+    let active = true;
+    const backendRole = BACKEND_ROLE_MAP[role] || role;
+
+    async function verifySession() {
+      try {
+        await refreshAdminSession(backendRole);
+        if (active) {
+          setStatus('authenticated');
+        }
+      } catch {
+        if (active) {
+          setStatus('unauthenticated');
+        }
+      }
+    }
+
+    verifySession();
+
+    return () => {
+      active = false;
+    };
+  }, [role]);
+
+  if (status === 'checking') {
+    return <Loader fullScreen text="Verifying session..." />;
+  }
+
+  if (status === 'unauthenticated') {
+    const loginPath = role === 'seo_manager' ? '/seo-manager/login' : `/${role}/login`;
+    return <Navigate to={loginPath} replace />;
+  }
 
   return (
     <div className="flex min-h-screen bg-background text-navy">

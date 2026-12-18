@@ -136,7 +136,7 @@ export default function Footer() {
             {!loading && !error && categories.length > 0 && (
               <ul className="space-y-2.5 text-[length:var(--text-small)] text-white/75">
                 {categories.map((category) => (
-                  <li key={category.id}>
+                  <li key={category._id || category.id}>
                     <Link
                       to={`/?category=${category.slug}`}
                       className="transition-colors hover:text-primary-light"

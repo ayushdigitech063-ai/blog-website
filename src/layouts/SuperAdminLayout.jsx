@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Navigate, Outlet } from 'react-router-dom';
 import SuperAdminSidebar from '../components/admin/SuperAdminSidebar';
 import SuperAdminTopBar from '../components/admin/SuperAdminTopBar';
+import Loader from '../components/ui/Loader';
 import { refreshAdminSession } from '../services/superAdminAuthService';
 
 export default function SuperAdminLayout() {
@@ -32,15 +33,11 @@ export default function SuperAdminLayout() {
   }, []);
 
   if (status === 'checking') {
-    return (
-      <div className="flex min-h-screen items-center justify-center bg-background text-[length:var(--text-small)] font-medium text-muted">
-        Verifying admin session...
-      </div>
-    );
+    return <Loader fullScreen text="Verifying session..." />;
   }
 
   if (status === 'unauthenticated') {
-    return <Navigate to="/admin/login" replace />;
+    return <Navigate to="/supper-admin/login" replace />;
   }
 
   return (

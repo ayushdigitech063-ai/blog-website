@@ -7,31 +7,32 @@ export const blogSubmissionSchema = z.object({
   name: z
     .string()
     .trim()
-    .min(2, 'Name must be at least 2 characters'),
+    .min(2, 'Name is required'),
   email: z
     .string()
     .trim()
-    .email('Please enter a valid email address'),
+    .email('Valid email is required'),
   phone: z
     .string()
     .trim()
-    .regex(/^[+\d\s()-]{7,20}$/, 'Please enter a valid phone number'),
+    .min(7, 'Valid phone number is required'),
   category: z
     .string()
     .trim()
-    .min(1, 'Please select a category'),
+    .min(1, 'At least one category is required'),
   subcategory: z
     .string()
     .trim()
-    .min(1, 'Please select a subcategory'),
+    .optional()
+    .default(''),
   shortDescription: z
     .string()
     .trim()
-    .min(10, 'Short description must be at least 10 characters'),
+    .min(10, 'Short description is required'),
   content: z
     .string()
     .trim()
-    .min(50, 'Blog content must be at least 50 characters'),
+    .min(20, 'Blog content is required'),
   seoTitle: z
     .string()
     .trim()
@@ -41,7 +42,11 @@ export const blogSubmissionSchema = z.object({
   focusKeyword: z
     .string()
     .trim()
-    .max(60, 'Focus keyword cannot exceed 60 characters')
+    .optional()
+    .default(''),
+  suggestedSlug: z
+    .string()
+    .trim()
     .optional()
     .default(''),
   metaDescription: z
@@ -50,12 +55,14 @@ export const blogSubmissionSchema = z.object({
     .max(160, 'Meta description cannot exceed 160 characters')
     .optional()
     .default(''),
-  suggestedSlug: z
-    .string()
-    .trim()
-    .regex(/^[a-z0-9-]*$/, 'Slug can only contain lowercase letters, numbers, and hyphens')
-    .optional()
-    .default(''),
+  image: z
+    .custom((val) => val instanceof File, 'Please upload a featured image')
+    .refine((file) => !file || ALLOWED_IMAGE_TYPES.includes(file.type), {
+      message: 'Only JPG, PNG, or WEBP images are allowed',
+    })
+    .refine((file) => !file || file.size <= MAX_IMAGE_SIZE, {
+      message: 'Image size must be 2MB or less',
+    }),
   imageSize: z
     .enum(['original', 'small', 'medium', 'large'])
     .optional()
@@ -69,18 +76,10 @@ export const blogSubmissionSchema = z.object({
     )
     .optional()
     .default([]),
-  image: z
-    .custom((val) => val instanceof File, 'Please upload a featured image')
-    .refine((file) => !file || ALLOWED_IMAGE_TYPES.includes(file.type), {
-      message: 'Only JPG, PNG, or WEBP images are allowed',
-    })
-    .refine((file) => !file || file.size <= MAX_IMAGE_SIZE, {
-      message: 'Image size must be 2MB or less',
-    }),
   agreed: z
     .boolean()
     .refine((val) => val === true, {
-      message: 'You must agree to the Terms & Conditions and Content Guidelines',
+      message: 'You must agree to Terms & Conditions and Content Guidelines',
     }),
 });
 

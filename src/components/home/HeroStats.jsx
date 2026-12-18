@@ -12,26 +12,26 @@ export default function HeroStats() {
   const { bottomBar } = homeData.stats;
 
   return (
-    <section className="relative z-20 -mt-15 pb-8">
+    <section className="bg-background pb-10 pt-6">
       <Container>
-        <div className="mx-auto grid max-w-4xl grid-cols-1 divide-y divide-border rounded-2xl border border-border bg-white shadow-lg sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="grid grid-cols-1 divide-y divide-border rounded-xl border border-border bg-white p-6 shadow-sm md:grid-cols-3 md:divide-x md:divide-y-0">
           {bottomBar.map((stat) => {
             const Icon = STAT_ICONS[stat.icon] || FaGlobe;
             return (
               <div
                 key={stat.label}
-                className="flex items-center justify-center gap-3.5 px-6 py-5"
+                className="flex items-center justify-center gap-4 py-3 md:py-0"
               >
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl bg-light-blue text-primary">
                   <Icon className="h-5 w-5" aria-hidden="true" />
                 </span>
                 <div>
-                  <div className="text-[length:var(--text-section)] font-bold leading-tight text-navy">
+                  <p className="text-[length:var(--text-section)] font-bold leading-tight text-navy">
                     {stat.value}
-                  </div>
-                  <div className="text-[length:var(--text-small)] text-muted">
+                  </p>
+                  <p className="text-[length:var(--text-small)] text-muted">
                     {stat.label}
-                  </div>
+                  </p>
                 </div>
               </div>
             );

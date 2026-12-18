@@ -3,13 +3,14 @@
 @theme {
   --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
 
-  --color-primary: #1850b8;
-  --color-primary-light: #2f6fe0;
-  --color-navy: #0f172a;
-  --color-background: #f8fafc;
-  --color-white: #ffffff;
-  --color-muted: #64748b;
-  --color-border: #e2e8f0;
+  --color-primary: #2056B5;
+  --color-primary-light: #3678D8;
+  --color-light-blue: #EAF1FC;
+  --color-navy: #101B30;
+  --color-background: #F8FAFD;
+  --color-white: #FFFFFF;
+  --color-muted: #667085;
+  --color-border: #E2E8F0;
 
   --text-hero: 3.5rem;
   --text-hero-mobile: 2.25rem;

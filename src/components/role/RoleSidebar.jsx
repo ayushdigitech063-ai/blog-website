@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   FaBookOpen,
   FaEdit,
@@ -9,8 +10,11 @@ import {
   FaTimes,
   FaUsers,
 } from 'react-icons/fa';
-import { Link, NavLink } from 'react-router-dom';
+import { Link, NavLink, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import { ROLE_CONFIG } from '../../data/roles';
+import { logoutSuperAdmin } from '../../services/superAdminAuthService';
+import Loader from '../ui/Loader';
 
 const NAV_ICONS = {
   dashboard: FaTachometerAlt,
@@ -22,11 +26,38 @@ const NAV_ICONS = {
   meta: FaSearch,
 };
 
+const BACKEND_ROLE_MAP = {
+  admin: 'admin',
+  SEO_MANAGER: 'seo_manager',
+  author: 'author',
+};
+
 export default function RoleSidebar({ role, isOpen, onClose }) {
+  const navigate = useNavigate();
+  const [loggingOut, setLoggingOut] = useState(false);
   const config = ROLE_CONFIG[role] || ROLE_CONFIG.author;
+
+  const handleLogout = async () => {
+    if (role !== 'author') {
+      setLoggingOut(true);
+      try {
+        await logoutSuperAdmin(BACKEND_ROLE_MAP[role] || role);
+        toast.success('Logged out successfully');
+      } catch {
+        toast.error('Session expired');
+      } finally {
+        setLoggingOut(false);
+      }
+    } else {
+      toast.success('Logged out successfully');
+    }
+    onClose?.();
+    navigate(config.loginPath || '/login', { replace: true });
+  };
 
   return (
     <>
+      {loggingOut && <Loader fullScreen text="Logging out..." />}
       {isOpen && (
         <div
           className="fixed inset-0 z-40 bg-navy/50 lg:hidden"
@@ -87,13 +118,14 @@ export default function RoleSidebar({ role, isOpen, onClose }) {
         </nav>
 
         <div className="border-t border-white/10 p-4">
-          <Link
-            to="/role/login"
-            className="flex items-center gap-3 rounded-lg px-4 py-2.5 text-[length:var(--text-small)] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="flex w-full cursor-pointer items-center gap-3 rounded-lg px-4 py-2.5 text-[length:var(--text-small)] font-medium text-white/75 transition-colors hover:bg-white/10 hover:text-white"
           >
             <FaSignOutAlt className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Logout</span>
-          </Link>
+          </button>
         </div>
       </aside>
     </>

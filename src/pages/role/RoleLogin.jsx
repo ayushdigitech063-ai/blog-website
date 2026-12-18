@@ -9,34 +9,42 @@ import {
   FaShieldAlt,
   FaUserShield,
 } from 'react-icons/fa';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
+import toast from 'react-hot-toast';
 import Button from '../../components/ui/Button';
+import Loader from '../../components/ui/Loader';
 import { loginAdminService } from '../../services/superAdminAuthService';
 
 const ROLES = [
   {
     id: 'super_admin',
-    label: 'Super Admin',
+    label: 'Supper Admin',
     icon: FaShieldAlt,
-    redirect: '/admin/dashboard',
+    loginPath: '/supper-admin/login',
+    redirect: '/supper-admin/dashboard',
   },
   {
     id: 'admin',
     label: 'Admin',
     icon: FaUserShield,
-    redirect: '/role/admin/dashboard',
+    loginPath: '/admin/login',
+    redirect: '/admin/dashboard',
   },
   {
-    id: 'editor',
+    id: 'seo_manager',
     label: 'Editor (SEO)',
     icon: FaSearch,
-    redirect: '/role/editor/dashboard',
+    loginPath: '/seo-manager/login',
+    redirect: '/seo-manager/dashboard',
   },
 ];
 
 export default function RoleLogin() {
   const navigate = useNavigate();
-  const [role, setRole] = useState('super_admin');
+  const location = useLocation();
+  const initialRole =
+    ROLES.find((r) => r.loginPath === location.pathname)?.id || 'super_admin';
+  const [role, setRole] = useState(initialRole);
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
@@ -48,21 +56,19 @@ export default function RoleLogin() {
   const handleSubmit = async (e) => {
     e.preventDefault();
     setError('');
+    setLoading(true);
 
-    if (role === 'super_admin') {
-      setLoading(true);
-      try {
-        await loginAdminService({ email, password, role });
-        navigate(activeRole.redirect, { replace: true });
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'Login failed');
-      } finally {
-        setLoading(false);
-      }
-      return;
+    try {
+      await loginAdminService({ email, password, role });
+      toast.success(`Logged in as ${activeRole.label}`);
+      navigate(activeRole.redirect, { replace: true });
+    } catch (err) {
+      const msg = err instanceof Error ? err.message : 'Login failed';
+      setError(msg);
+      toast.error(msg);
+    } finally {
+      setLoading(false);
     }
-
-    navigate(activeRole.redirect, { replace: true });
   };
 
   return (
@@ -94,6 +100,7 @@ export default function RoleLogin() {
                 onClick={() => {
                   setRole(item.id);
                   setError('');
+                  navigate(item.loginPath, { replace: true });
                 }}
                 className={`flex cursor-pointer flex-col items-center justify-center gap-1.5 rounded-xl border px-2 py-2.5 text-center text-[length:var(--text-small)] font-medium transition-colors ${
                   selected
@@ -181,7 +188,8 @@ export default function RoleLogin() {
             variant="primary"
             className="w-full rounded-full py-2.5 disabled:opacity-60"
           >
-            {loading ? 'Signing In...' : `Sign In as ${activeRole.label}`}
+            {loading ? <Loader size="sm" /> : null}
+            <span>{loading ? 'Signing In...' : `Sign In as ${activeRole.label}`}</span>
           </Button>
         </form>
 
