@@ -1,7 +1,26 @@
+import { useEffect, useState } from 'react';
 import { FaBars, FaUserCircle } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
+import { getCurrentAdminProfile } from '../../services/superAdminAuthService';
 
 export default function SuperAdminTopBar({ onMenuClick }) {
+  const [profileName, setProfileName] = useState('Super Admin');
+
+  useEffect(() => {
+    let active = true;
+    getCurrentAdminProfile()
+      .then((user) => {
+        if (active && user?.name) {
+          setProfileName(user.name);
+        }
+      })
+      .catch(() => {});
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
   return (
     <header className="sticky top-0 z-30 flex h-20 items-center justify-between border-b border-border bg-white px-4 sm:px-6 lg:px-8">
       <div className="flex items-center gap-3">
@@ -25,12 +44,16 @@ export default function SuperAdminTopBar({ onMenuClick }) {
         >
           View Site
         </Link>
-        <div className="flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5">
+        <Link
+          to="/supper-admin/profile"
+          className="flex items-center gap-2 rounded-full border border-border bg-background px-3 py-1.5 transition-colors hover:border-primary"
+          title="View Profile"
+        >
           <FaUserCircle className="h-5 w-5 text-primary" aria-hidden="true" />
           <span className="text-[length:var(--text-small)] font-medium text-navy">
-            Super Admin
+            {profileName}
           </span>
-        </div>
+        </Link>
       </div>
     </header>
   );

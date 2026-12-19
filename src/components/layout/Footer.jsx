@@ -149,7 +149,7 @@ export default function Footer() {
             )}
           </div>
 
-          <div className="space-y-4">
+          {/* <div className="space-y-4">
             <h3 className="text-[length:var(--text-card)] font-semibold text-white">
               {footer.newsletter.title}
             </h3>
@@ -176,7 +176,7 @@ export default function Footer() {
                 {footer.newsletter.buttonLabel}
               </button>
             </form>
-          </div>
+          </div> */}
         </div>
 
         <div className="mt-10 flex flex-col items-center justify-between gap-4 border-t border-white/10 pt-6 text-[length:var(--text-small)] text-white/60 sm:flex-row">

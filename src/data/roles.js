@@ -6,8 +6,8 @@ export const ROLE_CONFIG = {
     navItems: [
       { label: 'Dashboard', to: '/admin/dashboard', icon: 'dashboard' },
       { label: 'User Management', to: '/admin/users', icon: 'users' },
-      { label: 'Assign Editors', to: '/admin/assign-editors', icon: 'users' },
       { label: 'Categories', to: '/admin/categories', icon: 'category' },
+      { label: 'Blogs', to: '/admin/blogs', icon: 'blog' },
       { label: 'Blog Enquiry', to: '/admin/blog-enquiry', icon: 'blog' },
       { label: 'User Enquiry', to: '/admin/user-enquiry', icon: 'enquiry' },
     ],

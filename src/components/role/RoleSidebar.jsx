@@ -13,6 +13,7 @@ import {
 import { Link, NavLink, useNavigate } from 'react-router-dom';
 import toast from 'react-hot-toast';
 import { ROLE_CONFIG } from '../../data/roles';
+import { logoutAuthor } from '../../services/authorAuthService';
 import { logoutSuperAdmin } from '../../services/superAdminAuthService';
 import Loader from '../ui/Loader';
 
@@ -38,18 +39,18 @@ export default function RoleSidebar({ role, isOpen, onClose }) {
   const config = ROLE_CONFIG[role] || ROLE_CONFIG.author;
 
   const handleLogout = async () => {
-    if (role !== 'author') {
-      setLoggingOut(true);
-      try {
+    setLoggingOut(true);
+    try {
+      if (role === 'author') {
+        await logoutAuthor();
+      } else {
         await logoutSuperAdmin(BACKEND_ROLE_MAP[role] || role);
-        toast.success('Logged out successfully');
-      } catch {
-        toast.error('Session expired');
-      } finally {
-        setLoggingOut(false);
       }
-    } else {
       toast.success('Logged out successfully');
+    } catch {
+      toast.error('Session expired');
+    } finally {
+      setLoggingOut(false);
     }
     onClose?.();
     navigate(config.loginPath || '/login', { replace: true });
