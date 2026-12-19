@@ -15,6 +15,11 @@ export const adminNavItems = [
     icon: 'category',
   },
   {
+    label: 'Blogs',
+    to: '/supper-admin/blogs',
+    icon: 'blog',
+  },
+  {
     label: 'Blog Enquiry',
     to: '/supper-admin/blog-enquiry',
     icon: 'blog',

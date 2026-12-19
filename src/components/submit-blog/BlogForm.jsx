@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Editor } from '@tinymce/tinymce-react';
 import {
@@ -17,10 +17,12 @@ import {
 import { getPublicCategories } from '../../services/categoryService';
 import { submitGuestBlog, uploadEditorImage } from '../../services/guestBlogService';
 import { validateBlogSubmission } from '../../validations/blogSubmissionSchema';
+import { calculateSeoScore } from '../../utils/seoScore';
 import Button from '../ui/Button';
 import Loader from '../ui/Loader';
+import SubmissionSuccessModal from './SubmissionSuccessModal';
 
-export default function BlogForm() {
+export default function BlogForm({ onSeoChange }) {
   const [categories, setCategories] = useState([]);
   const [form, setForm] = useState({
     name: '',
@@ -60,6 +62,33 @@ export default function BlogForm() {
       active = false;
     };
   }, []);
+
+  const seoResult = useMemo(
+    () =>
+      calculateSeoScore({
+        title: form.seoTitle,
+        seoTitle: form.seoTitle,
+        metaDescription: form.metaDescription,
+        suggestedSlug: form.suggestedSlug,
+        focusKeyword: form.focusKeyword,
+        shortDescription: form.shortDescription,
+        content: form.content,
+        hasFeaturedImage: Boolean(form.image),
+      }),
+    [
+      form.seoTitle,
+      form.metaDescription,
+      form.suggestedSlug,
+      form.focusKeyword,
+      form.shortDescription,
+      form.content,
+      form.image,
+    ]
+  );
+
+  useEffect(() => {
+    onSeoChange?.(seoResult);
+  }, [seoResult, onSeoChange]);
 
   const selectedCategoryObj = categories.find((c) => c._id === form.category);
   const subcategories = Array.isArray(selectedCategoryObj?.subCategories)
@@ -380,6 +409,9 @@ export default function BlogForm() {
               className={inputBaseClass}
             />
           </div>
+          <p className="mt-1 text-[length:var(--text-small)] text-muted">
+            {form.shortDescription.length} characters / Recommended 150–200
+          </p>
           {errors.shortDescription && (
             <p className="mt-1 text-[length:var(--text-small)] text-red-600">
               {errors.shortDescription}
@@ -447,6 +479,9 @@ export default function BlogForm() {
                 placeholder="Enter SEO title (max 70 chars)"
                 className="w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-[length:var(--text-small)] text-navy placeholder:text-muted focus:border-primary focus:outline-none"
               />
+              <p className="mt-1 text-[length:var(--text-small)] text-muted">
+                {form.seoTitle.length} characters / Recommended 30–60
+              </p>
               {errors.seoTitle && (
                 <p className="mt-1 text-[length:var(--text-small)] text-red-600">
                   {errors.seoTitle}
@@ -515,6 +550,9 @@ export default function BlogForm() {
               placeholder="Enter meta description (max 160 chars)"
               className="w-full resize-y rounded-lg border border-border bg-white px-3.5 py-2.5 text-[length:var(--text-small)] text-navy placeholder:text-muted focus:border-primary focus:outline-none"
             />
+            <p className="mt-1 text-[length:var(--text-small)] text-muted">
+              {form.metaDescription.length} characters / Recommended 120–160
+            </p>
             {errors.metaDescription && (
               <p className="mt-1 text-[length:var(--text-small)] text-red-600">
                 {errors.metaDescription}
@@ -687,6 +725,11 @@ export default function BlogForm() {
           </Button>
         </div>
       </form>
+
+      <SubmissionSuccessModal
+        isOpen={submitted}
+        onClose={() => setSubmitted(false)}
+      />
     </div>
   );
 }

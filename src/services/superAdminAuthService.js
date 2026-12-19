@@ -16,6 +16,12 @@ async function authFetch(path, options = {}) {
     throw new Error(data.message || `Request failed (${response.status})`);
   }
 
+  const token =
+    data?.data?.accessToken || data?.data?.tokens?.accessToken || data?.accessToken;
+  if (token) {
+    localStorage.setItem('accessToken', token);
+  }
+
   return data;
 }
 
@@ -28,7 +34,15 @@ export function loginAdminService({ email, password, role }) {
 
 export const loginSuperAdmin = loginAdminService;
 
+export async function getCurrentAdminProfile() {
+  const data = await authFetch('/admin/auth/me', {
+    method: 'GET',
+  });
+  return data.data?.user || data.data || data;
+}
+
 export function logoutSuperAdmin(role = 'super_admin') {
+  localStorage.removeItem('accessToken');
   return authFetch('/admin/auth/logout', {
     method: 'POST',
     body: JSON.stringify({ role }),

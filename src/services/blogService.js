@@ -51,3 +51,85 @@ export async function getBlogDetails(idOrSlug) {
 
   return data.data?.blog || data.data || data;
 }
+
+export async function listAdminBlogs(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      query.set(key, String(value));
+    }
+  });
+  const qs = query.toString();
+  const token = localStorage.getItem('accessToken');
+  const response = await fetch(
+    `${API_BASE_URL}/blogs/list${qs ? `?${qs}` : ''}`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
+      credentials: 'include',
+    }
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to fetch blogs (${response.status})`);
+  }
+  return data.data || data;
+}
+
+export async function createAdminBlog(formData) {
+  const response = await fetch(`${API_BASE_URL}/blogs/create`, {
+    method: 'POST',
+    credentials: 'include',
+    body: formData,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to create blog (${response.status})`);
+  }
+  return data.data || data;
+}
+
+export async function getAdminBlogDetails(idOrSlug) {
+  const response = await fetch(
+    `${API_BASE_URL}/blogs/details/${encodeURIComponent(idOrSlug)}`,
+    {
+      method: 'GET',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'include',
+    }
+  );
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to fetch blog details (${response.status})`);
+  }
+  return data.data?.blog || data.data || data;
+}
+
+export async function updateAdminBlog(id, formData) {
+  const response = await fetch(`${API_BASE_URL}/blogs/update/${id}`, {
+    method: 'PATCH',
+    credentials: 'include',
+    body: formData,
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to update blog (${response.status})`);
+  }
+  return data.data || data;
+}
+
+export async function softDeleteBlog(id) {
+  const response = await fetch(`${API_BASE_URL}/blogs/soft-delete/${id}`, {
+    method: 'DELETE',
+    headers: { 'Content-Type': 'application/json' },
+    credentials: 'include',
+  });
+  const data = await response.json().catch(() => ({}));
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to delete blog (${response.status})`);
+  }
+  return data.data || data;
+}

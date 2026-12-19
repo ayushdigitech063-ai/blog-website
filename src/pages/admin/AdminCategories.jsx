@@ -1,15 +1,21 @@
 import { useEffect, useState } from 'react';
-import { FaPlus } from 'react-icons/fa';
+import toast from 'react-hot-toast';
+import { FaEdit, FaPlus, FaTrash } from 'react-icons/fa';
 import CreateCategoryModal from '../../components/admin/CreateCategoryModal';
 import Button from '../../components/ui/Button';
 import Loader from '../../components/ui/Loader';
-import { getAdminCategories } from '../../services/categoryService';
+import {
+  deleteCategory,
+  getAdminCategories,
+} from '../../services/categoryService';
 
 export default function AdminCategories() {
   const [categories, setCategories] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [isModalOpen, setIsModalOpen] = useState(false);
+  const [editCategory, setEditCategory] = useState(null);
+  const [deletingId, setDeletingId] = useState(null);
 
   async function loadCategories() {
     try {
@@ -28,7 +34,18 @@ export default function AdminCategories() {
     loadCategories();
   }, []);
 
-  const parentOptions = categories.filter((cat) => !cat.parentCategory);
+  const handleDelete = async (cat) => {
+    try {
+      setDeletingId(cat._id);
+      await deleteCategory(cat._id);
+      toast.success('Category deleted successfully');
+      await loadCategories();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Failed to delete category');
+    } finally {
+      setDeletingId(null);
+    }
+  };
 
   return (
     <>
@@ -46,7 +63,10 @@ export default function AdminCategories() {
           <Button
             type="button"
             variant="primary"
-            onClick={() => setIsModalOpen(true)}
+            onClick={() => {
+              setEditCategory(null);
+              setIsModalOpen(true);
+            }}
             className="rounded-full"
           >
             <FaPlus className="h-3.5 w-3.5" aria-hidden="true" />
@@ -79,56 +99,75 @@ export default function AdminCategories() {
                 <tr className="border-b border-border bg-background text-navy">
                   <th className="px-4 py-3 font-semibold">Name</th>
                   <th className="px-4 py-3 font-semibold">Slug</th>
-                  <th className="px-4 py-3 font-semibold">Description</th>
-                  {/* <th className="px-4 py-3 font-semibold">Parent</th> */}
                   <th className="px-4 py-3 font-semibold">Navbar</th>
                   <th className="px-4 py-3 font-semibold">Order</th>
                   <th className="px-4 py-3 font-semibold">Subcategories</th>
                   <th className="px-4 py-3 font-semibold">Status</th>
-                  <th className="px-4 py-3 font-semibold">Created</th>
+                  <th className="px-4 py-3 font-semibold">Actions</th>
                 </tr>
               </thead>
               <tbody className="divide-y divide-border">
                 {categories.map((cat) => (
-                  <tr key={cat._id} className="hover:bg-background/60">
-                    <td className="px-4 py-3 font-semibold text-navy">{cat.name}</td>
-                    <td className="px-4 py-3 text-muted">{cat.slug}</td>
-                    <td className="max-w-xs truncate px-4 py-3 text-muted" title={cat.description}>
-                      {cat.description || '—'}
-                    </td>
-                    {/* <td className="px-4 py-3 text-muted">
-                      {cat.parentCategory ? String(cat.parentCategory) : '—'}
-                    </td> */}
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 font-medium ${
-                          cat.showInNavbar
-                            ? 'bg-primary/10 text-primary'
-                            : 'bg-background text-muted'
-                        }`}
-                      >
-                        {cat.showInNavbar ? 'Yes' : 'No'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-navy">{cat.navbarOrder ?? '—'}</td>
-                    <td className="px-4 py-3 text-navy">
-                      {cat.subCategories?.length ?? cat.subcategories?.length ?? 0}
-                    </td>
-                    <td className="px-4 py-3">
-                      <span
-                        className={`inline-block rounded-full px-2.5 py-0.5 font-medium ${
-                          cat.isActive
-                            ? 'bg-primary/10 text-primary'
-                            : 'bg-red-50 text-red-600'
-                        }`}
-                      >
-                        {cat.isActive ? 'Active' : 'Inactive'}
-                      </span>
-                    </td>
-                    <td className="px-4 py-3 text-muted">
-                      {cat.createdAt ? new Date(cat.createdAt).toLocaleDateString() : '—'}
-                    </td>
-                  </tr>
+                    <tr key={cat._id} className="hover:bg-background/60">
+                      <td className="px-4 py-3 font-semibold text-navy">{cat.name}</td>
+                      <td className="px-4 py-3 text-muted">{cat.slug}</td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 font-medium ${
+                            cat.showInNavbar
+                              ? 'bg-primary/10 text-primary'
+                              : 'bg-background text-muted'
+                          }`}
+                        >
+                          {cat.showInNavbar ? 'Yes' : 'No'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3 text-navy">
+                        {cat.showInNavbar ? (cat.navbarOrder ?? '—') : '—'}
+                      </td>
+                      <td className="px-4 py-3 text-navy">
+                        {cat.subCategories?.length ?? cat.subcategories?.length ?? 0}
+                      </td>
+                      <td className="px-4 py-3">
+                        <span
+                          className={`inline-block rounded-full px-2.5 py-0.5 font-medium ${
+                            cat.isActive
+                              ? 'bg-primary/10 text-primary'
+                              : 'bg-red-50 text-red-600'
+                          }`}
+                        >
+                          {cat.isActive ? 'Active' : 'Inactive'}
+                        </span>
+                      </td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setEditCategory(cat);
+                              setIsModalOpen(true);
+                            }}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-border px-2.5 py-1 text-navy transition-colors hover:border-primary hover:text-primary"
+                          >
+                            <FaEdit className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            disabled={deletingId === cat._id}
+                            onClick={() => handleDelete(cat)}
+                            className="inline-flex cursor-pointer items-center gap-1 rounded-lg border border-red-200 bg-red-50 px-2.5 py-1 text-red-600 transition-colors hover:bg-red-100 disabled:opacity-60"
+                          >
+                            {deletingId === cat._id ? (
+                              <Loader size="sm" />
+                            ) : (
+                              <FaTrash className="h-3.5 w-3.5" aria-hidden="true" />
+                            )}
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
                 ))}
               </tbody>
             </table>
@@ -139,7 +178,7 @@ export default function AdminCategories() {
       <CreateCategoryModal
         isOpen={isModalOpen}
         onClose={() => setIsModalOpen(false)}
-        parentOptions={parentOptions}
+        category={editCategory}
         onCreated={loadCategories}
       />
     </>

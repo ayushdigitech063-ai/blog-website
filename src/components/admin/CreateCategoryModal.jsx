@@ -1,7 +1,7 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FaPlus, FaTimes, FaTrash } from 'react-icons/fa';
-import { createCategory } from '../../services/categoryService';
+import { createCategory, updateCategory } from '../../services/categoryService';
 import { validateCreateCategory } from '../../validations/categorySchema';
 import Button from '../ui/Button';
 import Loader from '../ui/Loader';
@@ -18,13 +18,47 @@ const INITIAL_FORM = {
   },
 };
 
-export default function CreateCategoryModal({ isOpen, onClose, onCreated }) {
+export default function CreateCategoryModal({
+  isOpen,
+  onClose,
+  category = null,
+  onCreated,
+}) {
+  const isEdit = Boolean(category?._id);
   const [form, setForm] = useState(INITIAL_FORM);
   const [subName, setSubName] = useState('');
   const [subDesc, setSubDesc] = useState('');
   const [formErrors, setFormErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isOpen) return;
+    if (category) {
+      setForm({
+        name: category.name || '',
+        description: category.description || '',
+        showInNavbar: Boolean(category.showInNavbar),
+        navbarOrder: category.navbarOrder ?? '',
+        subCategories: Array.isArray(category.subCategories)
+          ? category.subCategories.map((s) => ({
+              name: s.name || '',
+              description: s.description || '',
+            }))
+          : [],
+        seoMeta: {
+          metaTitle: category.seoMeta?.metaTitle || '',
+          metaDescription: category.seoMeta?.metaDescription || '',
+        },
+      });
+    } else {
+      setForm(INITIAL_FORM);
+    }
+    setSubName('');
+    setSubDesc('');
+    setFormErrors({});
+    setSubmitError('');
+  }, [isOpen, category]);
 
   if (!isOpen) return null;
 
@@ -87,15 +121,20 @@ export default function CreateCategoryModal({ isOpen, onClose, onCreated }) {
     setFormErrors({});
     setSubmitting(true);
     try {
-      await createCategory(validation.data);
-      toast.success('Category created successfully');
+      if (isEdit) {
+        await updateCategory(category._id, validation.data);
+        toast.success('Category updated successfully');
+      } else {
+        await createCategory(validation.data);
+        toast.success('Category created successfully');
+      }
       setForm(INITIAL_FORM);
       setSubName('');
       setSubDesc('');
       onCreated?.();
       onClose();
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Failed to create category';
+      const msg = err instanceof Error ? err.message : 'Failed to save category';
       setSubmitError(msg);
       toast.error(msg);
     } finally {
@@ -120,7 +159,7 @@ export default function CreateCategoryModal({ isOpen, onClose, onCreated }) {
               id="create-category-title"
               className="text-[length:var(--text-card)] font-bold text-navy"
             >
-              Create Category
+              {isEdit ? 'Update Category' : 'Create Category'}
             </h3>
             <p className="text-[length:var(--text-small)] text-muted">
               Add a new category with subcategories and SEO metadata
@@ -363,7 +402,15 @@ export default function CreateCategoryModal({ isOpen, onClose, onCreated }) {
               className="rounded-full px-6 disabled:opacity-60"
             >
               {submitting ? <Loader size="sm" /> : null}
-              <span>{submitting ? 'Creating...' : 'Create Category'}</span>
+              <span>
+                {submitting
+                  ? isEdit
+                    ? 'Updating...'
+                    : 'Creating...'
+                  : isEdit
+                    ? 'Update Category'
+                    : 'Create Category'}
+              </span>
             </Button>
           </div>
         </form>

@@ -16,7 +16,7 @@ export const siteData = {
   ],
   navigation: {
     links: [
-      { label: 'About Us', to: '/#about' },
+      { label: 'About Us', to: '/about-us' },
       { label: 'SEO Services', to: '/#strategy' },
       { label: 'Become an Author', to: '/submit-blog' },
       { label: 'Offers', to: '/#offers' },
@@ -41,7 +41,7 @@ export const siteData = {
       'Blogs is a modern publishing platform connecting thoughtful writers, industry experts, and curious readers worldwide.',
     quickLinks: [
       { label: 'Home', to: '/' },
-      { label: 'About Us', to: '/#about' },
+      { label: 'About Us', to: '/about-us' },
       { label: 'SEO Services', to: '/#strategy' },
       { label: 'Become an Author', to: '/submit-blog' },
       { label: 'Submit Blogs as a Guest', to: '/submit-blog' },
