@@ -29,6 +29,85 @@ export async function listPublicBlogs(params = {}) {
   return data.data?.blog || data.data || data;
 }
 
+export async function getPublicAuthorProfile(slug) {
+  const response = await fetch(
+    `${API_BASE_URL}/public/authors/${encodeURIComponent(slug)}`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to fetch author profile (${response.status})`);
+  }
+
+  return data.data?.author || data.data || data;
+}
+
+export async function getPublicAuthorBlogs(slug, params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      query.set(key, String(value));
+    }
+  });
+  const qs = query.toString();
+
+  const response = await fetch(
+    `${API_BASE_URL}/public/authors/${encodeURIComponent(slug)}/blogs${qs ? `?${qs}` : ''}`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to fetch author blogs (${response.status})`);
+  }
+
+  return data.data?.blogs || data.data || data;
+}
+
+export async function getLatestBlogs(params = {}) {
+  const query = new URLSearchParams();
+  Object.entries(params).forEach(([key, value]) => {
+    if (value !== undefined && value !== null && value !== '') {
+      query.set(key, String(value));
+    }
+  });
+
+  const qs = query.toString();
+  const response = await fetch(
+    `${API_BASE_URL}/blogs/public/latest${qs ? `?${qs}` : ''}`,
+    {
+      method: 'GET',
+      headers: {
+        'Content-Type': 'application/json',
+      },
+      credentials: 'include',
+    }
+  );
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok) {
+    throw new Error(data.message || `Failed to fetch latest blogs (${response.status})`);
+  }
+
+  return data.data?.blogs || data.data?.blog || data.data || data;
+}
+
 export async function getBlogDetails(idOrSlug) {
   const response = await fetch(
     `${API_BASE_URL}/blogs/public/${encodeURIComponent(idOrSlug)}`,
@@ -52,6 +131,29 @@ export async function getBlogDetails(idOrSlug) {
   return data.data?.blog || data.data || data;
 }
 
+function getRoleAuthToken() {
+  const path = typeof window !== 'undefined' ? window.location.pathname : '';
+  if (path.startsWith('/supper-admin')) {
+    return localStorage.getItem('superAdminAccessToken') || '';
+  }
+  if (path.startsWith('/admin')) {
+    return localStorage.getItem('adminAccessToken') || '';
+  }
+  if (path.startsWith('/seo-manager')) {
+    return localStorage.getItem('seoManagerAccessToken') || '';
+  }
+  if (path.startsWith('/author')) {
+    return localStorage.getItem('authorAccessToken') || '';
+  }
+  return (
+    localStorage.getItem('superAdminAccessToken') ||
+    localStorage.getItem('adminAccessToken') ||
+    localStorage.getItem('seoManagerAccessToken') ||
+    localStorage.getItem('authorAccessToken') ||
+    ''
+  );
+}
+
 export async function listAdminBlogs(params = {}) {
   const query = new URLSearchParams();
   Object.entries(params).forEach(([key, value]) => {
@@ -60,7 +162,7 @@ export async function listAdminBlogs(params = {}) {
     }
   });
   const qs = query.toString();
-  const token = localStorage.getItem('accessToken');
+  const token = getRoleAuthToken();
   const response = await fetch(
     `${API_BASE_URL}/blogs/list${qs ? `?${qs}` : ''}`,
     {
@@ -80,8 +182,12 @@ export async function listAdminBlogs(params = {}) {
 }
 
 export async function createAdminBlog(formData) {
+  const token = getRoleAuthToken();
   const response = await fetch(`${API_BASE_URL}/blogs/create`, {
     method: 'POST',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     credentials: 'include',
     body: formData,
   });
@@ -93,11 +199,15 @@ export async function createAdminBlog(formData) {
 }
 
 export async function getAdminBlogDetails(idOrSlug) {
+  const token = getRoleAuthToken();
   const response = await fetch(
     `${API_BASE_URL}/blogs/details/${encodeURIComponent(idOrSlug)}`,
     {
       method: 'GET',
-      headers: { 'Content-Type': 'application/json' },
+      headers: {
+        'Content-Type': 'application/json',
+        ...(token ? { Authorization: `Bearer ${token}` } : {}),
+      },
       credentials: 'include',
     }
   );
@@ -109,8 +219,12 @@ export async function getAdminBlogDetails(idOrSlug) {
 }
 
 export async function updateAdminBlog(id, formData) {
+  const token = getRoleAuthToken();
   const response = await fetch(`${API_BASE_URL}/blogs/update/${id}`, {
     method: 'PATCH',
+    headers: {
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     credentials: 'include',
     body: formData,
   });
@@ -122,9 +236,13 @@ export async function updateAdminBlog(id, formData) {
 }
 
 export async function softDeleteBlog(id) {
+  const token = getRoleAuthToken();
   const response = await fetch(`${API_BASE_URL}/blogs/soft-delete/${id}`, {
     method: 'DELETE',
-    headers: { 'Content-Type': 'application/json' },
+    headers: {
+      'Content-Type': 'application/json',
+      ...(token ? { Authorization: `Bearer ${token}` } : {}),
+    },
     credentials: 'include',
   });
   const data = await response.json().catch(() => ({}));

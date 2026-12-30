@@ -235,7 +235,7 @@ export default function UserFormModal({ isOpen, onClose, userId = null, onSaved 
                 >
                   <option value="admin">Admin</option>
                   <option value="seo_manager">SEO Manager (Editor)</option>
-                  <option value="author">Author</option>
+                  {/* <option value="author">Author</option> */}
                 </select>
                 {errors.role && (
                   <p className="mt-1 text-[length:var(--text-small)] text-red-600">

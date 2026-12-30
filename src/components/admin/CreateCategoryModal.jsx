@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FaPlus, FaTimes, FaTrash } from 'react-icons/fa';
 import { createCategory, updateCategory } from '../../services/categoryService';
-import { validateCreateCategory } from '../../validations/categorySchema';
+import {
+  validateCreateCategory,
+  validateUpdateCategory,
+} from '../../validations/categorySchema';
 import Button from '../ui/Button';
 import Loader from '../ui/Loader';
 
@@ -28,6 +31,9 @@ export default function CreateCategoryModal({
   const [form, setForm] = useState(INITIAL_FORM);
   const [subName, setSubName] = useState('');
   const [subDesc, setSubDesc] = useState('');
+  const [subMetaTitle, setSubMetaTitle] = useState('');
+  const [subMetaDesc, setSubMetaDesc] = useState('');
+  const [subIsActive, setSubIsActive] = useState(true);
   const [formErrors, setFormErrors] = useState({});
   const [submitError, setSubmitError] = useState('');
   const [submitting, setSubmitting] = useState(false);
@@ -42,8 +48,11 @@ export default function CreateCategoryModal({
         navbarOrder: category.navbarOrder ?? '',
         subCategories: Array.isArray(category.subCategories)
           ? category.subCategories.map((s) => ({
+              ...(s._id ? { _id: s._id } : {}),
               name: s.name || '',
               description: s.description || '',
+              ...(s.seoMeta ? { seoMeta: s.seoMeta } : {}),
+              ...(s.isActive !== undefined ? { isActive: s.isActive } : {}),
             }))
           : [],
         seoMeta: {
@@ -56,6 +65,9 @@ export default function CreateCategoryModal({
     }
     setSubName('');
     setSubDesc('');
+    setSubMetaTitle('');
+    setSubMetaDesc('');
+    setSubIsActive(true);
     setFormErrors({});
     setSubmitError('');
   }, [isOpen, category]);
@@ -69,11 +81,22 @@ export default function CreateCategoryModal({
       ...prev,
       subCategories: [
         ...prev.subCategories,
-        { name: trimmed, description: subDesc.trim() },
+        {
+          name: trimmed,
+          description: subDesc.trim(),
+          seoMeta: {
+            metaTitle: subMetaTitle.trim(),
+            metaDescription: subMetaDesc.trim(),
+          },
+          isActive: subIsActive,
+        },
       ],
     }));
     setSubName('');
     setSubDesc('');
+    setSubMetaTitle('');
+    setSubMetaDesc('');
+    setSubIsActive(true);
     setFormErrors((prev) => ({ ...prev, subCategories: undefined }));
   };
 
@@ -88,6 +111,9 @@ export default function CreateCategoryModal({
     setForm(INITIAL_FORM);
     setSubName('');
     setSubDesc('');
+    setSubMetaTitle('');
+    setSubMetaDesc('');
+    setSubIsActive(true);
     setFormErrors({});
     setSubmitError('');
     onClose();
@@ -97,10 +123,24 @@ export default function CreateCategoryModal({
     e.preventDefault();
     setSubmitError('');
 
+    const pendingSub = subName.trim()
+      ? [
+          {
+            name: subName.trim(),
+            description: subDesc.trim(),
+            seoMeta: {
+              metaTitle: subMetaTitle.trim(),
+              metaDescription: subMetaDesc.trim(),
+            },
+            isActive: subIsActive,
+          },
+        ]
+      : [];
+
     const payload = {
       name: form.name,
       description: form.description,
-      subCategories: form.subCategories,
+      subCategories: [...form.subCategories, ...pendingSub],
       showInNavbar: form.showInNavbar,
       navbarOrder:
         form.showInNavbar && form.navbarOrder !== ''
@@ -112,7 +152,9 @@ export default function CreateCategoryModal({
       },
     };
 
-    const validation = validateCreateCategory(payload);
+    const validation = isEdit
+      ? validateUpdateCategory(payload)
+      : validateCreateCategory(payload);
     if (!validation.success) {
       setFormErrors(validation.errors);
       return;
@@ -282,19 +324,70 @@ export default function CreateCategoryModal({
             </p>
           )}
 
+          <div className="space-y-3 rounded-xl border border-border bg-background p-4">
+            <p className="text-[length:var(--text-small)] font-semibold text-navy">
+              Category SEO Meta 
+            </p>
+            <div>
+              <input
+                type="text"
+                maxLength={70}
+                value={form.seoMeta.metaTitle}
+                onChange={(e) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    seoMeta: { ...prev.seoMeta, metaTitle: e.target.value },
+                  }));
+                  setFormErrors((prev) => ({ ...prev, 'seoMeta.metaTitle': undefined }));
+                }}
+                placeholder="Category Meta Title (max 70 chars)"
+                className={inputClass}
+              />
+              {formErrors['seoMeta.metaTitle'] && (
+                <p className="mt-1 text-[length:var(--text-small)] text-red-600">
+                  {formErrors['seoMeta.metaTitle']}
+                </p>
+              )}
+            </div>
+            <div>
+              <textarea
+                rows={2}
+                maxLength={160}
+                value={form.seoMeta.metaDescription}
+                onChange={(e) => {
+                  setForm((prev) => ({
+                    ...prev,
+                    seoMeta: { ...prev.seoMeta, metaDescription: e.target.value },
+                  }));
+                  setFormErrors((prev) => ({
+                    ...prev,
+                    'seoMeta.metaDescription': undefined,
+                  }));
+                }}
+                placeholder="Category Meta Description (max 160 chars)"
+                className={inputClass}
+              />
+              {formErrors['seoMeta.metaDescription'] && (
+                <p className="mt-1 text-[length:var(--text-small)] text-red-600">
+                  {formErrors['seoMeta.metaDescription']}
+                </p>
+              )}
+            </div>
+          </div>
+
           <div className="space-y-2 rounded-xl border border-border bg-background p-4">
             <label className="block text-[length:var(--text-small)] font-semibold text-navy">
               Subcategories (Optional)
             </label>
-            <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
-              <input
-                type="text"
-                value={subName}
-                onChange={(e) => setSubName(e.target.value)}
-                placeholder="Subcategory name"
-                className={inputClass}
-              />
-              <div className="flex gap-2">
+            <div className="space-y-2">
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input
+                  type="text"
+                  value={subName}
+                  onChange={(e) => setSubName(e.target.value)}
+                  placeholder="Subcategory name"
+                  className={inputClass}
+                />
                 <input
                   type="text"
                   value={subDesc}
@@ -302,6 +395,35 @@ export default function CreateCategoryModal({
                   placeholder="Description (optional)"
                   className={inputClass}
                 />
+              </div>
+              <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                <input
+                  type="text"
+                  maxLength={70}
+                  value={subMetaTitle}
+                  onChange={(e) => setSubMetaTitle(e.target.value)}
+                  placeholder="Subcategory Meta Title (max 70)"
+                  className={inputClass}
+                />
+                <input
+                  type="text"
+                  maxLength={160}
+                  value={subMetaDesc}
+                  onChange={(e) => setSubMetaDesc(e.target.value)}
+                  placeholder="Subcategory Meta Description (max 160)"
+                  className={inputClass}
+                />
+              </div>
+              <div className="flex items-center justify-between">
+                <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-navy">
+                  <input
+                    type="checkbox"
+                    checked={subIsActive}
+                    onChange={(e) => setSubIsActive(e.target.checked)}
+                    className="h-4 w-4 rounded border-border text-primary focus:ring-primary"
+                  />
+                  Subcategory Active
+                </label>
                 <Button
                   type="button"
                   variant="outline-primary"
@@ -338,57 +460,6 @@ export default function CreateCategoryModal({
                 ))}
               </div>
             )}
-          </div>
-
-          <div className="space-y-3 rounded-xl border border-border bg-background p-4">
-            <p className="text-[length:var(--text-small)] font-semibold text-navy">
-              SEO Meta (Optional)
-            </p>
-            <div>
-              <input
-                type="text"
-                maxLength={70}
-                value={form.seoMeta.metaTitle}
-                onChange={(e) => {
-                  setForm((prev) => ({
-                    ...prev,
-                    seoMeta: { ...prev.seoMeta, metaTitle: e.target.value },
-                  }));
-                  setFormErrors((prev) => ({ ...prev, 'seoMeta.metaTitle': undefined }));
-                }}
-                placeholder="Meta Title (max 70 chars)"
-                className={inputClass}
-              />
-              {formErrors['seoMeta.metaTitle'] && (
-                <p className="mt-1 text-[length:var(--text-small)] text-red-600">
-                  {formErrors['seoMeta.metaTitle']}
-                </p>
-              )}
-            </div>
-            <div>
-              <textarea
-                rows={2}
-                maxLength={160}
-                value={form.seoMeta.metaDescription}
-                onChange={(e) => {
-                  setForm((prev) => ({
-                    ...prev,
-                    seoMeta: { ...prev.seoMeta, metaDescription: e.target.value },
-                  }));
-                  setFormErrors((prev) => ({
-                    ...prev,
-                    'seoMeta.metaDescription': undefined,
-                  }));
-                }}
-                placeholder="Meta Description (max 160 chars)"
-                className={inputClass}
-              />
-              {formErrors['seoMeta.metaDescription'] && (
-                <p className="mt-1 text-[length:var(--text-small)] text-red-600">
-                  {formErrors['seoMeta.metaDescription']}
-                </p>
-              )}
-            </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 border-t border-border pt-4">

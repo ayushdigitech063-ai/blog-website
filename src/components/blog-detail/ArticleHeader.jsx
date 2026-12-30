@@ -12,7 +12,10 @@ import { FaXTwitter } from 'react-icons/fa6';
 
 export default function ArticleHeader({ blog, categoryName }) {
   const title = blog.title || blog.seoTitle || 'Untitled Blog Post';
-  const authorName = blog.author?.name || blog.name || 'Editorial Team';
+  const isGuest = blog.authorType === 'guest' || !blog.author?.name;
+  const authorName = isGuest
+    ? blog.guestAuthor?.name?.trim() || 'Guest User'
+    : blog.author?.name || blog.name || 'Editorial Team';
   const authorBio = blog.author?.bio || '';
   const authorAvatar = blog.author?.avatar || '';
   const isVerified = Boolean(blog.author?.isVerified);

@@ -12,6 +12,7 @@ import Button from '../components/ui/Button';
 import Container from '../components/ui/Container';
 import { getBlogDetails, listPublicBlogs } from '../services/blogService';
 import { processBlogHtml } from '../utils/blogContent';
+import { fetchAndApplyBlogSeoMeta } from '../utils/seoMeta';
 
 export default function BlogDetail() {
   const { slug } = useParams();
@@ -68,15 +69,9 @@ export default function BlogDetail() {
   }, [slug]);
 
   useEffect(() => {
-    if (!blog) return;
-    const title = blog.seoTitle || blog.title || 'BlogSphere';
-    document.title = `${title} — BlogSphere`;
-
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc && (blog.metaDescription || blog.shortDescription)) {
-      metaDesc.setAttribute('content', blog.metaDescription || blog.shortDescription);
-    }
-  }, [blog]);
+    if (!slug) return;
+    fetchAndApplyBlogSeoMeta(slug).catch(() => {});
+  }, [slug]);
 
   const { sanitizedHtml, headings } = useMemo(
     () => processBlogHtml(blog?.content || ''),
@@ -222,7 +217,7 @@ export default function BlogDetail() {
 
             <aside className="flex flex-col gap-6 lg:sticky lg:top-28 lg:col-span-4">
               <TableOfContents headings={headings} />
-              <Newsletter />
+              {/* <Newsletter /> */}
 
               {relatedBlogs.length > 0 && (
                 <div className="rounded-xl border border-border bg-white p-6 shadow-sm">

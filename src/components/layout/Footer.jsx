@@ -1,8 +1,10 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FaBookOpen,
   FaEnvelope,
   FaFacebookF,
+  FaGlobe,
+  FaInstagram,
   FaLinkedinIn,
   FaPenNib,
   FaPhoneAlt,
@@ -12,20 +14,47 @@ import { FaXTwitter } from 'react-icons/fa6';
 import { Link } from 'react-router-dom';
 import { siteData } from '../../data/site';
 import { useCategories } from '../../hooks/useCategories';
+import { getLatestBlogs } from '../../services/blogService';
+import { getPublicSiteInfo } from '../../services/siteInfoService';
 import Button from '../ui/Button';
 import Container from '../ui/Container';
 
-const SOCIAL_ICONS = {
-  linkedin: FaLinkedinIn,
-  x: FaXTwitter,
-  facebook: FaFacebookF,
-  youtube: FaYoutube,
-};
+const SOCIAL_ITEMS = [
+  { key: 'linkedin', label: 'LinkedIn', Icon: FaLinkedinIn },
+  { key: 'twitter', label: 'X (Twitter)', Icon: FaXTwitter },
+  { key: 'facebook', label: 'Facebook', Icon: FaFacebookF },
+  { key: 'instagram', label: 'Instagram', Icon: FaInstagram },
+  { key: 'youtube', label: 'YouTube', Icon: FaYoutube },
+  { key: 'website', label: 'Website', Icon: FaGlobe },
+];
 
 export default function Footer() {
-  const { contact, socials, footer } = siteData;
+  const { footer } = siteData;
   const { categories, loading, error } = useCategories();
+  const [latestBlogs, setLatestBlogs] = useState([]);
+  const [siteInfo, setSiteInfo] = useState(null);
   const [email, setEmail] = useState('');
+
+  useEffect(() => {
+    let active = true;
+    getLatestBlogs({ limit: 4 })
+      .then((data) => {
+        const list = Array.isArray(data) ? data : data.blogs || data.items || [];
+        if (active) setLatestBlogs(list.slice(0, 4));
+      })
+      .catch(() => {});
+    getPublicSiteInfo()
+      .then((info) => {
+        if (active) setSiteInfo(info);
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const socialLinks = siteInfo?.socialLinks || {};
+  const activeSocials = SOCIAL_ITEMS.filter((item) => socialLinks[item.key]);
 
   const handleSubscribe = (e) => {
     e.preventDefault();
@@ -70,19 +99,18 @@ export default function Footer() {
               {footer.description}
             </p>
             <div className="flex items-center gap-3 pt-1">
-              {socials.map((social) => {
-                const Icon = SOCIAL_ICONS[social.icon];
-                return (
-                  <a
-                    key={social.name}
-                    href={social.href}
-                    aria-label={social.name}
-                    className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-primary-light"
-                  >
-                    {Icon && <Icon className="h-3.5 w-3.5" aria-hidden="true" />}
-                  </a>
-                );
-              })}
+              {activeSocials.map(({ key, label, Icon }) => (
+                <a
+                  key={key}
+                  href={socialLinks[key]}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={label}
+                  className="flex h-8 w-8 items-center justify-center rounded-full bg-white/10 text-white transition-colors hover:bg-primary-light"
+                >
+                  <Icon className="h-3.5 w-3.5" aria-hidden="true" />
+                </a>
+              ))}
             </div>
             <div className="pt-2">
               <Button
@@ -138,10 +166,34 @@ export default function Footer() {
                 {categories.map((category) => (
                   <li key={category._id || category.id}>
                     <Link
-                      to={`/?category=${category.slug}`}
+                      to={`/${category.slug}`}
                       className="transition-colors hover:text-primary-light"
                     >
                       {category.name}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            )}
+          </div>
+
+          <div>
+            <h3 className="mb-4 text-[length:var(--text-card)] font-semibold text-white">
+              Latest Blogs
+            </h3>
+            {latestBlogs.length === 0 ? (
+              <p className="text-[length:var(--text-small)] text-white/60">
+                No recent blogs.
+              </p>
+            ) : (
+              <ul className="space-y-2.5 text-[length:var(--text-small)] text-white/75">
+                {latestBlogs.map((blog) => (
+                  <li key={blog._id || blog.slug}>
+                    <Link
+                      to={`/blog/${blog.slug || blog._id}`}
+                      className="line-clamp-1 transition-colors hover:text-primary-light"
+                    >
+                      {blog.title}
                     </Link>
                   </li>
                 ))}

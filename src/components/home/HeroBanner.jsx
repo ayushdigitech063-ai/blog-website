@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react';
 import {
   FaArrowRight,
   FaCheckCircle,
@@ -7,10 +8,20 @@ import {
   FaPlayCircle,
   FaUsers,
 } from 'react-icons/fa';
+import { useLocation } from 'react-router-dom';
 import bannerImg from '../../assets/banner.jpeg';
 import { homeData } from '../../data/home';
+import { getPublicBannerByPage } from '../../services/bannerService';
 import Button from '../ui/Button';
 import Container from '../ui/Container';
+
+const ROUTE_TO_BANNER_PAGE = {
+  '/': 'landing',
+  '/about-us': 'about_us',
+  '/become-an-author': 'become_author',
+  '/offers': 'offers',
+  '/write-for-us': 'write_for_us',
+};
 
 const ORBIT_ICONS = {
   article: FaGlobe,
@@ -40,18 +51,50 @@ function OrbitCard({ card, className = '' }) {
   );
 }
 
-export default function HeroBanner() {
-  const { hero, stats } = homeData;
-  const topCard = stats.orbitCards[0];
-  const leftCard = stats.orbitCards[3];
-  const rightCard = stats.orbitCards[1];
-  const bottomCard = stats.orbitCards[2];
+export default function HeroBanner({ page }) {
+  const { pathname } = useLocation();
+  const pageKey = page || ROUTE_TO_BANNER_PAGE[pathname] || 'landing';
+  const [banner, setBanner] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    getPublicBannerByPage(pageKey)
+      .then((data) => {
+        if (active && data) setBanner(data);
+      })
+      .catch(() => {
+        if (active) setBanner(null);
+      });
+    return () => {
+      active = false;
+    };
+  }, [pageKey]);
+
+  const { hero: fallbackHero, stats } = homeData;
+  const hero = {
+    pill: banner?.badgeText || fallbackHero.pill,
+    headingLine1: banner?.title || fallbackHero.headingLine1,
+    headingLine2: banner?.highlightText || fallbackHero.headingLine2,
+    description: banner?.subtitle || fallbackHero.description,
+    primaryCta: banner?.primaryCta?.label
+      ? { label: banner.primaryCta.label, to: banner.primaryCta.link || fallbackHero.primaryCta.to }
+      : fallbackHero.primaryCta,
+    secondaryCta: banner?.secondaryCta?.label
+      ? { label: banner.secondaryCta.label, to: banner.secondaryCta.link || fallbackHero.secondaryCta.to }
+      : fallbackHero.secondaryCta,
+  };
+  const bgUrl = banner?.backgroundImage?.url || bannerImg;
+  const apiStats = Array.isArray(banner?.stats) && banner.stats.length > 0 ? banner.stats : null;
+  const topCard = apiStats?.[0] ? { ...stats.orbitCards[0], ...apiStats[0] } : stats.orbitCards[0];
+  const leftCard = apiStats?.[1] ? { ...stats.orbitCards[3], ...apiStats[1] } : stats.orbitCards[3];
+  const rightCard = apiStats?.[2] ? { ...stats.orbitCards[1], ...apiStats[2] } : stats.orbitCards[1];
+  const bottomCard = apiStats?.[3] ? { ...stats.orbitCards[2], ...apiStats[3] } : stats.orbitCards[2];
 
   return (
     <section className="relative overflow-hidden pb-16 pt-10 lg:min-h-[540px] lg:pb-20 lg:pt-12">
       <div
         className="pointer-events-none absolute inset-0 origin-top-left scale-[1.06] bg-cover bg-left-top"
-        style={{ backgroundImage: `url(${bannerImg})` }}
+        style={{ backgroundImage: `url(${bgUrl})` }}
         aria-hidden="true"
       />
       <div

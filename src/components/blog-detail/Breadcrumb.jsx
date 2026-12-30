@@ -14,7 +14,7 @@ export default function Breadcrumb({ categoryName, categorySlug, title }) {
         <>
           <FaChevronRight className="h-3 w-3 shrink-0" aria-hidden="true" />
           <Link
-            to={categorySlug ? `/?category=${categorySlug}#category-blogs` : '/#category-blogs'}
+            to={categorySlug ? `/${categorySlug}` : '/#category-blogs'}
             className="transition-colors hover:text-primary"
           >
             {categoryName}

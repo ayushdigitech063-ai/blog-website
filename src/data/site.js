@@ -18,8 +18,9 @@ export const siteData = {
     links: [
       { label: 'About Us', to: '/about-us' },
       { label: 'SEO Services', to: '/#strategy' },
-      { label: 'Become an Author', to: '/submit-blog' },
-      { label: 'Offers', to: '/#offers' },
+      { label: 'Become an Author', to: '/become-an-author' },
+      { label: 'Offers', to: '/offers' },
+      { label: 'Write for Us', to: '/write-for-us' },
     ],
     bookCall: {
       label: 'Book a Call',
@@ -43,7 +44,7 @@ export const siteData = {
       { label: 'Home', to: '/' },
       { label: 'About Us', to: '/about-us' },
       { label: 'SEO Services', to: '/#strategy' },
-      { label: 'Become an Author', to: '/submit-blog' },
+      { label: 'Become an Author', to: '/become-an-author' },
       { label: 'Submit Blogs as a Guest', to: '/submit-blog' },
     ],
     newsletter: {

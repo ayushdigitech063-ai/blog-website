@@ -32,8 +32,10 @@ export default function BlogForm({ onSeoChange }) {
     subcategory: '',
     shortDescription: '',
     content: '',
-    seoTitle: '',
+    title: '',
+    metaTitle: '',
     focusKeyword: '',
+    secondaryKeywords: '',
     metaDescription: '',
     suggestedSlug: '',
     faqs: [{ question: '', answer: '' }],
@@ -66,8 +68,8 @@ export default function BlogForm({ onSeoChange }) {
   const seoResult = useMemo(
     () =>
       calculateSeoScore({
-        title: form.seoTitle,
-        seoTitle: form.seoTitle,
+        title: form.title || form.metaTitle,
+        seoTitle: form.metaTitle,
         metaDescription: form.metaDescription,
         suggestedSlug: form.suggestedSlug,
         focusKeyword: form.focusKeyword,
@@ -76,7 +78,8 @@ export default function BlogForm({ onSeoChange }) {
         hasFeaturedImage: Boolean(form.image),
       }),
     [
-      form.seoTitle,
+      form.title,
+      form.metaTitle,
       form.metaDescription,
       form.suggestedSlug,
       form.focusKeyword,
@@ -166,8 +169,14 @@ export default function BlogForm({ onSeoChange }) {
       );
       formData.append('shortDescription', form.shortDescription.trim());
       formData.append('content', form.content);
-      formData.append('seoTitle', form.seoTitle.trim());
+      formData.append('title', form.title.trim());
+      formData.append('metaTitle', form.metaTitle.trim());
       formData.append('focusKeyword', form.focusKeyword.trim());
+      const secKeywords = form.secondaryKeywords
+        .split(',')
+        .map((k) => k.trim())
+        .filter(Boolean);
+      formData.append('secondaryKeywords', JSON.stringify(secKeywords));
       formData.append('suggestedSlug', form.suggestedSlug.trim());
       formData.append('metaDescription', form.metaDescription.trim());
       formData.append('featuredImageSize', form.imageSize);
@@ -193,8 +202,10 @@ export default function BlogForm({ onSeoChange }) {
         subcategory: '',
         shortDescription: '',
         content: '',
-        seoTitle: '',
+        title: '',
+        metaTitle: '',
         focusKeyword: '',
+        secondaryKeywords: '',
         metaDescription: '',
         suggestedSlug: '',
         faqs: [{ question: '', answer: '' }],
@@ -386,6 +397,27 @@ export default function BlogForm({ onSeoChange }) {
             )}
           </div>
         </div>
+            <div>
+            <label
+              htmlFor="guest-blog-title"
+              className="mb-1.5 block text-[length:var(--text-small)] font-semibold text-navy"
+            >
+              Blog Title
+            </label>
+            <input
+              id="guest-blog-title"
+              type="text"
+              value={form.title}
+              onChange={handleChange('title')}
+              placeholder="Enter blog title"
+              className="w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-[length:var(--text-small)] text-navy placeholder:text-muted focus:border-primary focus:outline-none"
+            />
+            {errors.title && (
+              <p className="mt-1 text-[length:var(--text-small)] text-red-600">
+                {errors.title}
+              </p>
+            )}
+          </div>
 
         <div>
           <label
@@ -462,29 +494,30 @@ export default function BlogForm({ onSeoChange }) {
             SEO Details (Optional)
           </h3>
 
+
           <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
             <div>
               <label
-                htmlFor="guest-seo-title"
+                htmlFor="guest-meta-title"
                 className="mb-1.5 block text-[length:var(--text-small)] font-semibold text-navy"
               >
-                SEO Title
+                Meta Title
               </label>
               <input
-                id="guest-seo-title"
+                id="guest-meta-title"
                 type="text"
                 maxLength={70}
-                value={form.seoTitle}
-                onChange={handleChange('seoTitle')}
-                placeholder="Enter SEO title (max 70 chars)"
+                value={form.metaTitle}
+                onChange={handleChange('metaTitle')}
+                placeholder="Enter meta title (max 70 chars)"
                 className="w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-[length:var(--text-small)] text-navy placeholder:text-muted focus:border-primary focus:outline-none"
               />
               <p className="mt-1 text-[length:var(--text-small)] text-muted">
-                {form.seoTitle.length} characters / Recommended 30–60
+                {form.metaTitle.length} characters / Recommended 30–60
               </p>
-              {errors.seoTitle && (
+              {errors.metaTitle && (
                 <p className="mt-1 text-[length:var(--text-small)] text-red-600">
-                  {errors.seoTitle}
+                  {errors.metaTitle}
                 </p>
               )}
             </div>
@@ -510,6 +543,28 @@ export default function BlogForm({ onSeoChange }) {
                 </p>
               )}
             </div>
+          </div>
+
+          <div>
+            <label
+              htmlFor="guest-secondary-keywords"
+              className="mb-1.5 block text-[length:var(--text-small)] font-semibold text-navy"
+            >
+              Secondary Keywords
+            </label>
+            <input
+              id="guest-secondary-keywords"
+              type="text"
+              value={form.secondaryKeywords}
+              onChange={handleChange('secondaryKeywords')}
+              placeholder="Comma-separated keywords (e.g. on-page seo, core web vitals)"
+              className="w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-[length:var(--text-small)] text-navy placeholder:text-muted focus:border-primary focus:outline-none"
+            />
+            {errors.secondaryKeywords && (
+              <p className="mt-1 text-[length:var(--text-small)] text-red-600">
+                {errors.secondaryKeywords}
+              </p>
+            )}
           </div>
 
           <div>

@@ -43,7 +43,35 @@ export default function BlogEnquiryModal({ isOpen, onClose, enquiryId, onUpdated
     };
   }, [isOpen, enquiryId, onClose]);
 
+  const [approvePopupOpen, setApprovePopupOpen] = useState(false);
+  const [showGuestAuthorDetails, setShowGuestAuthorDetails] = useState(false);
+  const [showGuestEmail, setShowGuestEmail] = useState(false);
+  const [showGuestPhone, setShowGuestPhone] = useState(false);
+  const [guestAuthorName, setGuestAuthorName] = useState('');
+  const [guestSocialProfiles, setGuestSocialProfiles] = useState({
+    linkedin: '',
+    twitter: '',
+    instagram: '',
+    facebook: '',
+    website: '',
+  });
+
   if (!isOpen) return null;
+
+  const openApprovePopup = () => {
+    setGuestAuthorName(enquiry?.name || '');
+    setShowGuestAuthorDetails(false);
+    setShowGuestEmail(false);
+    setShowGuestPhone(false);
+    setGuestSocialProfiles({
+      linkedin: '',
+      twitter: '',
+      instagram: '',
+      facebook: '',
+      website: '',
+    });
+    setApprovePopupOpen(true);
+  };
 
   const handleApprove = async () => {
     setActionLoading(true);
@@ -52,8 +80,14 @@ export default function BlogEnquiryModal({ isOpen, onClose, enquiryId, onUpdated
       if (featuredImage) {
         formData.append('featuredImage', featuredImage);
       }
+      formData.append('showGuestAuthorDetails', String(showGuestAuthorDetails));
+      formData.append('showGuestEmail', String(showGuestEmail));
+      formData.append('showGuestPhone', String(showGuestPhone));
+      formData.append('guestAuthorName', guestAuthorName.trim());
+      formData.append('guestSocialProfiles', JSON.stringify(guestSocialProfiles));
       await approveGuestBlogEnquiry(enquiryId, formData);
       toast.success('Blog enquiry approved and published');
+      setApprovePopupOpen(false);
       onUpdated?.();
       onClose();
     } catch (err) {
@@ -203,7 +237,7 @@ export default function BlogEnquiryModal({ isOpen, onClose, enquiryId, onUpdated
                   <Button
                     type="button"
                     disabled={actionLoading}
-                    onClick={handleApprove}
+                    onClick={openApprovePopup}
                     variant="primary"
                     className="rounded-full px-6 disabled:opacity-60"
                   >
@@ -216,6 +250,118 @@ export default function BlogEnquiryModal({ isOpen, onClose, enquiryId, onUpdated
           </div>
         ) : null}
       </div>
+
+      {approvePopupOpen && (
+        <div className="fixed inset-0 z-[60] flex items-center justify-center bg-navy/60 p-4">
+          <div className="max-h-[90vh] w-full max-w-lg overflow-y-auto rounded-2xl border border-border bg-white p-6 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-border pb-3">
+              <h3 className="text-lg font-bold text-navy">
+                Guest Author Display Options
+              </h3>
+              <button
+                type="button"
+                onClick={() => setApprovePopupOpen(false)}
+                className="cursor-pointer rounded-lg p-1.5 text-muted hover:bg-background"
+                aria-label="Close approve options"
+              >
+                <FaTimes />
+              </button>
+            </div>
+
+            <div className="mt-4 space-y-4 text-sm">
+              <div className="space-y-2">
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-navy">
+                  <input
+                    type="checkbox"
+                    checked={showGuestAuthorDetails}
+                    onChange={(e) => setShowGuestAuthorDetails(e.target.checked)}
+                    className="h-4 w-4 rounded border-border accent-primary"
+                  />
+                  Show Guest Author Details
+                </label>
+
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-navy">
+                  <input
+                    type="checkbox"
+                    checked={showGuestEmail}
+                    onChange={(e) => setShowGuestEmail(e.target.checked)}
+                    className="h-4 w-4 rounded border-border accent-primary"
+                  />
+                  Show Guest Email
+                </label>
+
+                <label className="flex cursor-pointer items-center gap-2 font-medium text-navy">
+                  <input
+                    type="checkbox"
+                    checked={showGuestPhone}
+                    onChange={(e) => setShowGuestPhone(e.target.checked)}
+                    className="h-4 w-4 rounded border-border accent-primary"
+                  />
+                  Show Guest Phone
+                </label>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-navy">
+                  Guest Author Name (max 80 chars)
+                </label>
+                <input
+                  type="text"
+                  maxLength={80}
+                  value={guestAuthorName}
+                  onChange={(e) => setGuestAuthorName(e.target.value)}
+                  placeholder="Guest User"
+                  className="w-full rounded-lg border border-border px-3 py-2 text-sm text-navy focus:border-primary focus:outline-none"
+                />
+              </div>
+
+              <div>
+                <p className="mb-2 text-xs font-semibold text-navy">
+                  Guest Social Profiles (Optional)
+                </p>
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                  {['linkedin', 'twitter', 'instagram', 'facebook', 'website'].map(
+                    (key) => (
+                      <input
+                        key={key}
+                        type="url"
+                        value={guestSocialProfiles[key]}
+                        onChange={(e) =>
+                          setGuestSocialProfiles((prev) => ({
+                            ...prev,
+                            [key]: e.target.value,
+                          }))
+                        }
+                        placeholder={`${key.charAt(0).toUpperCase() + key.slice(1)} URL`}
+                        className="w-full rounded-lg border border-border px-3 py-1.5 text-xs text-navy focus:border-primary focus:outline-none"
+                      />
+                    )
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="mt-6 flex justify-end gap-3 border-t border-border pt-4">
+              <Button
+                type="button"
+                variant="outline-primary"
+                onClick={() => setApprovePopupOpen(false)}
+              >
+                Cancel
+              </Button>
+              <Button
+                type="button"
+                variant="primary"
+                disabled={actionLoading}
+                onClick={handleApprove}
+                className="rounded-full px-5 disabled:opacity-60"
+              >
+                {actionLoading ? 'Approving...' : 'Confirm & Approve'}
+              </Button>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

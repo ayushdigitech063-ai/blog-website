@@ -1,10 +1,13 @@
 import { useState } from 'react';
 import {
   FaBookOpen,
+  FaCog,
   FaEnvelopeOpenText,
   FaFolderOpen,
+  FaImage,
   FaSignOutAlt,
   FaTachometerAlt,
+  FaTag,
   FaTimes,
   FaUsers,
 } from 'react-icons/fa';
@@ -19,6 +22,9 @@ const NAV_ICONS = {
   category: FaFolderOpen,
   blog: FaEnvelopeOpenText,
   user: FaUsers,
+  offer: FaTag,
+  banner: FaImage,
+  settings: FaCog,
 };
 
 export default function SuperAdminSidebar({ isOpen, onClose }) {
@@ -51,7 +57,7 @@ export default function SuperAdminSidebar({ isOpen, onClose }) {
       )}
 
       <aside
-        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-navy text-white transition-transform duration-200 lg:static lg:translate-x-0 ${
+        className={`fixed inset-y-0 left-0 z-50 flex w-64 flex-col bg-navy text-white transition-transform duration-200 lg:sticky lg:top-0 lg:h-screen lg:shrink-0 lg:translate-x-0 ${
           isOpen ? 'translate-x-0' : '-translate-x-full'
         }`}
       >

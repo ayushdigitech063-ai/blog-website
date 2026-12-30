@@ -1,12 +1,15 @@
 import { useCallback, useEffect, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FaEdit, FaPlus, FaSearch, FaTrashAlt } from 'react-icons/fa';
-import BlogFormModal from '../../components/admin/BlogFormModal';
+import { useLocation, useNavigate } from 'react-router-dom';
+import AuthorSubmitBlog from '../role/AuthorSubmitBlog';
 import Button from '../../components/ui/Button';
 import Loader from '../../components/ui/Loader';
 import { listAdminBlogs, softDeleteBlog } from '../../services/blogService';
 
 export default function BlogManagement({ canDelete = false }) {
+  const { pathname } = useLocation();
+  const navigate = useNavigate();
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
@@ -53,6 +56,23 @@ export default function BlogManagement({ canDelete = false }) {
     }
   };
 
+  if (modalOpen) {
+    return (
+      <AuthorSubmitBlog
+        blogId={editBlogId}
+        onCancel={() => {
+          setModalOpen(false);
+          setEditBlogId(null);
+        }}
+        onSaved={() => {
+          setModalOpen(false);
+          setEditBlogId(null);
+          loadBlogs();
+        }}
+      />
+    );
+  }
+
   return (
     <>
       <div className="rounded-xl border border-border bg-white p-6 shadow-sm">
@@ -70,6 +90,14 @@ export default function BlogManagement({ canDelete = false }) {
             type="button"
             variant="primary"
             onClick={() => {
+              if (pathname.startsWith('/author')) {
+                navigate('/author/submit-blog');
+                return;
+              }
+              if (pathname.startsWith('/seo-manager')) {
+                navigate('/seo-manager/post-blog');
+                return;
+              }
               setEditBlogId(null);
               setModalOpen(true);
             }}
@@ -204,12 +232,6 @@ export default function BlogManagement({ canDelete = false }) {
         )}
       </div>
 
-      <BlogFormModal
-        isOpen={modalOpen}
-        onClose={() => setModalOpen(false)}
-        blogId={editBlogId}
-        onSaved={loadBlogs}
-      />
     </>
   );
 }

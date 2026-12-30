@@ -6,10 +6,12 @@ export const ROLE_CONFIG = {
     navItems: [
       { label: 'Dashboard', to: '/admin/dashboard', icon: 'dashboard' },
       { label: 'User Management', to: '/admin/users', icon: 'users' },
+      { label: 'Inactive Users', to: '/admin/inactive-users', icon: 'users' },
       { label: 'Categories', to: '/admin/categories', icon: 'category' },
+      { label: 'Subcategories', to: '/admin/subcategories', icon: 'category' },
       { label: 'Blogs', to: '/admin/blogs', icon: 'blog' },
       { label: 'Blog Enquiry', to: '/admin/blog-enquiry', icon: 'blog' },
-      { label: 'User Enquiry', to: '/admin/user-enquiry', icon: 'enquiry' },
+      { label: 'Author Management', to: '/admin/user-enquiry', icon: 'enquiry' },
     ],
   },
   seo_manager: {
