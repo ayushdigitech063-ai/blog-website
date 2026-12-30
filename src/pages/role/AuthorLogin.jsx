@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import toast from 'react-hot-toast';
 import {
   FaBookOpen,
   FaEnvelope,
@@ -8,19 +9,29 @@ import {
   FaPenNib,
 } from 'react-icons/fa';
 import { Link, useNavigate } from 'react-router-dom';
-import toast from 'react-hot-toast';
 import Button from '../../components/ui/Button';
+import Loader from '../../components/ui/Loader';
+import { loginAuthor } from '../../services/authorAuthService';
 
 export default function AuthorLogin() {
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
+  const [loading, setLoading] = useState(false);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
-    toast.success('Logged in as Author');
-    navigate('/author/dashboard', { replace: true });
+    setLoading(true);
+    try {
+      await loginAuthor({ email, password });
+      toast.success('Logged in as Author');
+      navigate('/author/dashboard', { replace: true });
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Login failed');
+    } finally {
+      setLoading(false);
+    }
   };
 
   return (
@@ -106,8 +117,14 @@ export default function AuthorLogin() {
             </div>
           </div>
 
-          <Button type="submit" variant="primary" className="w-full rounded-full py-2.5">
-            Sign In as Author
+          <Button
+            type="submit"
+            disabled={loading}
+            variant="primary"
+            className="w-full rounded-full py-2.5 disabled:opacity-60"
+          >
+            {loading ? <Loader size="sm" /> : null}
+            <span>{loading ? 'Signing In...' : 'Sign In as Author'}</span>
           </Button>
         </form>
 

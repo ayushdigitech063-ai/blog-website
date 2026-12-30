@@ -3,6 +3,7 @@ import { Navigate, Outlet } from 'react-router-dom';
 import RoleSidebar from '../components/role/RoleSidebar';
 import RoleTopBar from '../components/role/RoleTopBar';
 import Loader from '../components/ui/Loader';
+import { refreshAuthorSession } from '../services/authorAuthService';
 import { refreshAdminSession } from '../services/superAdminAuthService';
 
 const BACKEND_ROLE_MAP = {
@@ -13,19 +14,19 @@ const BACKEND_ROLE_MAP = {
 
 export default function RoleLayout({ role }) {
   const [sidebarOpen, setSidebarOpen] = useState(false);
-  const [status, setStatus] = useState(() =>
-    role === 'author' ? 'authenticated' : 'checking'
-  );
+  const [status, setStatus] = useState('checking');
 
   useEffect(() => {
-    if (role === 'author') return;
-
     let active = true;
     const backendRole = BACKEND_ROLE_MAP[role] || role;
 
     async function verifySession() {
       try {
-        await refreshAdminSession(backendRole);
+        if (role === 'author') {
+          await refreshAuthorSession();
+        } else {
+          await refreshAdminSession(backendRole);
+        }
         if (active) {
           setStatus('authenticated');
         }

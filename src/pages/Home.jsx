@@ -3,6 +3,7 @@ import AboutDomain from '../components/home/AboutDomain';
 import CategoryBlogs from '../components/home/CategoryBlogs';
 import HeroBanner from '../components/home/HeroBanner';
 import HeroStats from '../components/home/HeroStats';
+import LatestBlogs from '../components/home/LatestBlogs';
 import NewsletterSection from '../components/home/NewsletterSection';
 
 export default function Home() {
@@ -16,6 +17,7 @@ export default function Home() {
           <HeroBanner />
           <HeroStats />
           <AboutDomain />
+          <LatestBlogs />
         </>
       )}
       <CategoryBlogs />

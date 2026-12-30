@@ -179,7 +179,7 @@ export default function CategoryBlogs() {
 
                 {showViewMore && (
                   <Button
-                    to={`/?category=${cat.slug}#category-blogs`}
+                    to={`/${cat.slug}`}
                     variant="outline-primary"
                     className="shrink-0 rounded-lg bg-white"
                   >

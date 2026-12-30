@@ -1,7 +1,19 @@
 import { FaUserCircle } from 'react-icons/fa';
+import { Link } from 'react-router-dom';
 
 export default function AuthorCard({ blog }) {
-  const authorName = blog.author?.name || blog.name || 'Editorial Team';
+  const isGuest = blog.authorType === 'guest' || !blog.author?.name;
+  const authorName = isGuest
+    ? blog.guestAuthor?.name?.trim() || 'Guest User'
+    : blog.author?.name || blog.name || 'Editorial Team';
+  const authorSlug = !isGuest
+    ? blog.author?.slug ||
+      authorName
+        .toLowerCase()
+        .trim()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '')
+    : '';
   const authorBio =
     blog.author?.bio ||
     'Contributing writer sharing practical insights, research, and guides on BlogSphere.';
@@ -23,7 +35,17 @@ export default function AuthorCard({ blog }) {
       <div className="flex-1 space-y-1.5">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <h3 className="text-[length:var(--text-card)] font-bold text-navy">
-            Written by {authorName}
+            Written by{' '}
+            {authorSlug ? (
+              <Link
+                to={`/authors/${authorSlug}`}
+                className="text-primary hover:underline"
+              >
+                {authorName}
+              </Link>
+            ) : (
+              authorName
+            )}
           </h3>
           {isVerified && (
             <span className="inline-flex items-center rounded-full bg-light-blue px-2.5 py-0.5 text-[length:var(--text-small)] font-semibold text-primary">

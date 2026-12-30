@@ -18,7 +18,7 @@ export default function RelatedPosts({ blogs = [], categoryName, categorySlug })
             </p>
           </div>
           <Button
-            to={categorySlug ? `/?category=${categorySlug}#category-blogs` : '/#category-blogs'}
+            to={categorySlug ? `/${categorySlug}` : '/#category-blogs'}
             variant="outline-primary"
             className="shrink-0 rounded-lg bg-white"
           >

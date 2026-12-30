@@ -144,7 +144,7 @@ export default function CategoryNav() {
                       </button>
                     ) : (
                       <Link
-                        to={`/?category=${category.slug}`}
+                        to={`/${category.slug}`}
                         className="inline-flex items-center gap-1.5 rounded-md px-4 py-1 text-[length:var(--text-small)] font-medium text-white/95 transition-colors hover:bg-white/10 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                       >
                         <span>{category.name}</span>
@@ -161,7 +161,7 @@ export default function CategoryNav() {
                       >
                         <div className="w-60 rounded-b-xl border border-t-0 border-border bg-white py-2 text-navy shadow-xl">
                           <Link
-                            to={`/?category=${category.slug}`}
+                            to={`/${category.slug}`}
                             onClick={() => setOpenId(null)}
                             className="block border-b border-border px-4 py-2 text-[length:var(--text-small)] font-semibold text-primary transition-colors hover:bg-background"
                           >
@@ -170,7 +170,7 @@ export default function CategoryNav() {
                           {subcategories.map((sub) => (
                             <Link
                               key={sub._id || sub.slug || sub.name}
-                              to={`/?category=${category.slug}&subcategory=${
+                              to={`/${category.slug}/${
                                 sub.slug || encodeURIComponent(sub.name)
                               }`}
                               onClick={() => setOpenId(null)}

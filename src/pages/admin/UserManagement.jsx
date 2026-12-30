@@ -35,7 +35,7 @@ export default function UserManagement({ isSuperAdmin = false }) {
         ...(search.trim() ? { search: search.trim() } : {}),
       });
       const list = Array.isArray(data) ? data : data.users || data.items || [];
-      setUsers(list);
+      setUsers(list.filter((u) => u.isActive !== false));
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Unable to load users';
       setError(msg);
@@ -140,7 +140,7 @@ export default function UserManagement({ isSuperAdmin = false }) {
             <option value="">All Roles</option>
             <option value="admin">Admin</option>
             <option value="seo_manager">SEO Manager</option>
-            <option value="author">Author</option>
+            {/* <option value="author">Author</option> */}
           </select>
         </div>
 
