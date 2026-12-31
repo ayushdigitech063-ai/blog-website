@@ -26,9 +26,9 @@ export default function SeoScorePanel({ seoResult }) {
   const offset = circumference - (totalScore / 100) * circumference;
 
   return (
-    <div className="space-y-4 rounded-2xl border border-border bg-white p-4 shadow-sm">
+    <div className="space-y-4 rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-6">
       <div className="flex items-center gap-4">
-        <div className="relative flex h-20 w-20 shrink-0 items-center justify-center">
+        <div className="relative flex h-16 w-16 shrink-0 items-center justify-center sm:h-20 sm:w-20">
           <svg className="h-full w-full -rotate-90" viewBox="0 0 80 80">
             <circle
               cx="40"
@@ -83,11 +83,11 @@ export default function SeoScorePanel({ seoResult }) {
           <h3 className="text-[12px] font-bold uppercase tracking-wider text-navy">
             Improvement Tips ({suggestions.length})
           </h3>
-          <ul className="max-h-32 space-y-1.5 overflow-y-auto pr-1">
+          <ul className="max-h-[220px] space-y-1.5 overflow-y-auto pr-1 sm:max-h-32">
             {suggestions.map((tip) => (
               <li
                 key={tip}
-                className="flex items-start gap-2 rounded-lg bg-background px-2.5 py-1.5 text-[12px] text-navy"
+                className="flex min-h-[40px] items-start gap-2 rounded-lg bg-background px-2.5 py-1.5 text-[12px] text-navy sm:min-h-0"
               >
                 <FaExclamationTriangle
                   className="mt-0.5 h-3 w-3 shrink-0 text-orange-500"
@@ -104,7 +104,7 @@ export default function SeoScorePanel({ seoResult }) {
         <button
           type="button"
           onClick={() => setShowCriteria((prev) => !prev)}
-          className="flex w-full cursor-pointer items-center justify-between text-[12px] font-bold uppercase tracking-wider text-navy"
+          className="flex min-h-[44px] w-full cursor-pointer items-center justify-between text-[12px] font-bold uppercase tracking-wider text-navy sm:min-h-0"
         >
           <span>SEO Criteria ({criteria.filter((c) => c.status === 'completed').length}/{criteria.length})</span>
           <FaChevronDown

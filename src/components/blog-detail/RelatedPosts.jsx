@@ -20,13 +20,13 @@ export default function RelatedPosts({ blogs = [], categoryName, categorySlug })
           <Button
             to={categorySlug ? `/${categorySlug}` : '/#category-blogs'}
             variant="outline-primary"
-            className="shrink-0 rounded-lg bg-white"
+            className="w-full shrink-0 justify-center rounded-lg bg-white sm:w-auto"
           >
             Back to All Blogs
           </Button>
         </div>
 
-        <div className="grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-3">
           {blogs.slice(0, 3).map((blog) => (
             <BlogCard
               key={blog._id}

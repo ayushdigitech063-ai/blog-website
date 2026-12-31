@@ -43,24 +43,27 @@ export default function TopBar() {
 
   return (
     <div className="bg-navy text-white">
-      <Container className="flex min-h-[40px] flex-wrap items-center justify-between gap-2 py-1.5 text-[length:var(--text-small)]">
-        <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+      <Container className="flex min-h-[36px] items-center justify-between gap-2 py-1 text-xs sm:min-h-[40px] sm:py-1.5 sm:text-[length:var(--text-small)]">
+        <div className="flex min-w-0 items-center gap-3 sm:gap-4">
           {phone && (
             <a
               href={`tel:${phone.replace(/[^+\d]/g, '')}`}
-              className="inline-flex items-center gap-2 text-white/90 transition-colors hover:text-primary-light"
+              className="inline-flex truncate items-center gap-1.5 text-white/90 transition-colors hover:text-primary-light"
             >
-              <FaPhoneAlt className="h-3.5 w-3.5 text-white/80" aria-hidden="true" />
-              <span>{phone} - Sales & Marketing Team</span>
+              <FaPhoneAlt className="h-3 w-3 shrink-0 text-white/80" aria-hidden="true" />
+              <span className="truncate">
+                {phone}
+                <span className="hidden sm:inline"> - Sales &amp; Marketing Team</span>
+              </span>
             </a>
           )}
           {phone && email && (
-            <span className="hidden h-4 w-px bg-white/25 sm:inline-block" aria-hidden="true" />
+            <span className="hidden h-4 w-px bg-white/25 md:inline-block" aria-hidden="true" />
           )}
           {email && (
             <a
               href={`mailto:${email}`}
-              className="inline-flex items-center gap-2 text-white/90 transition-colors hover:text-primary-light"
+              className="hidden items-center gap-2 text-white/90 transition-colors hover:text-primary-light md:inline-flex"
             >
               <FaEnvelope className="h-3.5 w-3.5 text-white/80" aria-hidden="true" />
               <span>{email}</span>
@@ -68,7 +71,7 @@ export default function TopBar() {
           )}
         </div>
 
-        <div className="flex items-center gap-3" aria-label="Social links">
+        <div className="hidden shrink-0 items-center gap-3 md:flex" aria-label="Social links">
           {activeSocials.map(({ key, label, Icon }) => (
             <a
               key={key}

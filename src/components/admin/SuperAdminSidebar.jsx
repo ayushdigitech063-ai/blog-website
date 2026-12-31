@@ -5,6 +5,7 @@ import {
   FaEnvelopeOpenText,
   FaFolderOpen,
   FaImage,
+  FaPenNib,
   FaSignOutAlt,
   FaTachometerAlt,
   FaTag,
@@ -24,6 +25,7 @@ const NAV_ICONS = {
   user: FaUsers,
   offer: FaTag,
   banner: FaImage,
+  write: FaPenNib,
   settings: FaCog,
 };
 

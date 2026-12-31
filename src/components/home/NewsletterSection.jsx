@@ -18,7 +18,7 @@ export default function NewsletterSection() {
   return (
     <section id="newsletter" className="border-t border-border bg-background py-16">
       <Container>
-        <div className="mx-auto max-w-4xl rounded-2xl border border-border bg-light-blue p-8 text-center md:p-12">
+        <div className="mx-auto max-w-4xl rounded-2xl border border-border bg-light-blue p-6 text-center md:p-12">
           <h2 className="text-[length:var(--text-page-mobile)] font-bold text-navy md:text-[length:var(--text-page)]">
             {newsletter.heading}
           </h2>

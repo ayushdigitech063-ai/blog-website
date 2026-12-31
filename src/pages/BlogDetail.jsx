@@ -151,11 +151,11 @@ export default function BlogDetail() {
           <ArticleHeader blog={blog} categoryName={categoryName} />
 
           {coverImage && (
-            <div className="overflow-hidden rounded-2xl border border-border bg-background shadow-sm">
+            <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm sm:rounded-2xl">
               <img
                 src={coverImage}
                 alt={coverAlt}
-                className="h-64 w-full object-cover sm:h-96 lg:h-[460px]"
+                className="aspect-video w-full object-cover sm:aspect-auto sm:h-96 lg:h-[460px]"
               />
             </div>
           )}
@@ -165,11 +165,11 @@ export default function BlogDetail() {
       <section className="bg-background py-12">
         <Container>
           <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
-            <article className="flex flex-col gap-8 rounded-2xl border border-border bg-white p-6 shadow-sm md:p-10 lg:col-span-8">
+            <article className="min-w-0 flex flex-col gap-6 rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-6 md:gap-8 md:p-10 lg:col-span-8">
               <KeyTakeaways summary={blog.keyTakeaway || blog.summary} />
 
               <div
-                className="space-y-4 text-[length:var(--text-body)] leading-relaxed text-navy [&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-6 [&_h2]:text-[length:var(--text-section)] [&_h2]:font-bold [&_h2]:text-navy [&_h3]:mt-4 [&_h3]:text-[length:var(--text-card)] [&_h3]:font-bold [&_h3]:text-navy [&_img]:my-4 [&_img]:rounded-xl [&_ol]:list-decimal [&_ol]:pl-6 [&_ul]:list-disc [&_ul]:pl-6"
+                className="min-w-0 space-y-4 text-[16px] leading-[1.7] text-navy [overflow-wrap:anywhere] [&_a]:break-words [&_a]:text-primary [&_a]:underline [&_blockquote]:border-l-4 [&_blockquote]:border-primary [&_blockquote]:pl-4 [&_blockquote]:italic [&_h2]:mt-6 [&_h2]:text-[length:var(--text-section)] [&_h2]:font-bold [&_h2]:text-navy [&_h3]:mt-4 [&_h3]:text-[length:var(--text-card)] [&_h3]:font-bold [&_h3]:text-navy [&_iframe]:max-w-full [&_img]:my-4 [&_img]:h-auto [&_img]:max-w-full [&_img]:rounded-xl [&_ol]:list-decimal [&_ol]:pl-6 [&_pre]:max-w-full [&_pre]:overflow-x-auto [&_pre]:rounded-lg [&_pre]:bg-background [&_pre]:p-3 [&_table]:block [&_table]:max-w-full [&_table]:overflow-x-auto [&_ul]:list-disc [&_ul]:pl-6 [&_video]:max-w-full"
                 dangerouslySetInnerHTML={{ __html: sanitizedHtml }}
               />
 

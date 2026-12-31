@@ -2,6 +2,7 @@ import { Editor } from '@tinymce/tinymce-react';
 import { useEffect, useMemo, useState } from 'react';
 import toast from 'react-hot-toast';
 import { FaPlus, FaTrash } from 'react-icons/fa';
+import Guidelines from '../../components/submit-blog/Guidelines';
 import SeoScorePanel from '../../components/submit-blog/SeoScorePanel';
 import {
   createAdminBlog,
@@ -245,10 +246,12 @@ export default function AuthorSubmitBlog({
         )}
       </div>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-5 rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8"
-      >
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        <div className="lg:col-span-8">
+          <form
+            onSubmit={handleSubmit}
+            className="space-y-5 rounded-2xl border border-border bg-white p-6 shadow-sm sm:p-8"
+          >
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-semibold text-dark-navy">
@@ -432,12 +435,13 @@ export default function AuthorSubmitBlog({
           )}
         </div>
 
-        <SeoScorePanel seoResult={seoResult} />
-
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div>
             <label className="mb-1 block text-xs font-semibold text-dark-navy">
-              Featured Image File
+              Featured Image File{' '}
+              <span className="font-normal text-muted">
+                (Recommended Size: 1200 × 630 px (1.91:1 ratio))
+              </span>
             </label>
             <input
               type="file"
@@ -476,21 +480,6 @@ export default function AuthorSubmitBlog({
             />
           </div>
 
-          <div>
-            <label className="mb-1 block text-xs font-semibold text-dark-navy">
-              Featured Image Size
-            </label>
-            <select
-              value={form.featuredImageSize}
-              onChange={handleChange('featuredImageSize')}
-              className="w-full rounded-lg border border-border bg-white px-3.5 py-2 text-sm text-dark-navy focus:border-primary focus:outline-none"
-            >
-              <option value="original">Original</option>
-              <option value="small">Small</option>
-              <option value="medium">Medium</option>
-              <option value="large">Large</option>
-            </select>
-          </div>
         </div>
 
         <div className="space-y-3 rounded-xl border border-border bg-background p-4">
@@ -563,6 +552,12 @@ export default function AuthorSubmitBlog({
           </button>
         </div>
       </form>
+        </div>
+        <aside className="space-y-6 lg:sticky lg:top-6 lg:col-span-4">
+          <SeoScorePanel seoResult={seoResult} />
+          <Guidelines />
+        </aside>
+      </div>
     </div>
   );
 }

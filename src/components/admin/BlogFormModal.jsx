@@ -419,7 +419,10 @@ export default function BlogFormModal({ isOpen, onClose, blogId = null, onSaved 
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
                 <div>
                   <label className="mb-1 block text-[length:var(--text-small)] font-semibold text-navy">
-                    Featured Image
+                    Featured Image{' '}
+                    <span className="font-normal text-muted">
+                      (Recommended Size: 1200 × 630 px (1.91:1 ratio))
+                    </span>
                   </label>
                   <input
                     type="file"
@@ -440,21 +443,6 @@ export default function BlogFormModal({ isOpen, onClose, blogId = null, onSaved 
                     onChange={handleChange('featuredImageAlt')}
                     className={inputClass}
                   />
-                </div>
-                <div>
-                  <label className="mb-1 block text-[length:var(--text-small)] font-semibold text-navy">
-                    Image Size
-                  </label>
-                  <select
-                    value={form.featuredImageSize}
-                    onChange={handleChange('featuredImageSize')}
-                    className={inputClass}
-                  >
-                    <option value="original">Original</option>
-                    <option value="small">Small</option>
-                    <option value="medium">Medium</option>
-                    <option value="large">Large</option>
-                  </select>
                 </div>
               </div>
 

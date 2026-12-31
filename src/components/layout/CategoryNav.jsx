@@ -153,7 +153,7 @@ export default function CategoryNav() {
 
                     {hasSubcategories && (
                       <div
-                        className={`absolute left-0 top-full z-40 pt-2 transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none ${
+                        className={`hidden md:block absolute left-0 top-full z-40 pt-2 transition-[opacity,transform,visibility] duration-200 ease-out motion-reduce:transition-none ${
                           isOpen
                             ? 'visible translate-y-0 opacity-100'
                             : 'pointer-events-none invisible -translate-y-2 opacity-0'
@@ -189,6 +189,41 @@ export default function CategoryNav() {
           )}
         </div>
       </Container>
+
+      {openId && (() => {
+        const activeCat = categories.find((c) => (c._id || c.id) === openId);
+        const subs = Array.isArray(activeCat?.subCategories)
+          ? activeCat.subCategories
+          : Array.isArray(activeCat?.subcategories)
+            ? activeCat.subcategories
+            : [];
+        if (!activeCat || subs.length === 0) return null;
+        return (
+          <div className="border-t border-white/15 bg-white text-navy shadow-lg md:hidden">
+            <Container className="py-2">
+              <Link
+                to={`/${activeCat.slug}`}
+                onClick={() => setOpenId(null)}
+                className="block border-b border-border px-2 py-2.5 text-[length:var(--text-small)] font-semibold text-primary"
+              >
+                All {activeCat.name}
+              </Link>
+              <div className="divide-y divide-border/60">
+                {subs.map((sub) => (
+                  <Link
+                    key={sub._id || sub.slug || sub.name}
+                    to={`/${activeCat.slug}/${sub.slug || encodeURIComponent(sub.name)}`}
+                    onClick={() => setOpenId(null)}
+                    className="block px-2 py-2.5 text-[length:var(--text-small)] text-navy hover:text-primary"
+                  >
+                    {sub.name}
+                  </Link>
+                ))}
+              </div>
+            </Container>
+          </div>
+        );
+      })()}
     </nav>
   );
 }
