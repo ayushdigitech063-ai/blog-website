@@ -51,7 +51,7 @@ export const homeData = {
     eyebrow: 'ABOUT OUR DOMAIN',
     heading: 'Your Destination for Knowledge, Ideas & Inspiration',
     description:
-      'BlogSphere brings together vetted industry practitioners, software engineers, marketers, and founders to publish actionable, research-backed articles. Whether you are scaling a product, refining your craft, or building lasting daily habits, our editorial library helps you turn insight into execution.',
+      'Blogs brings together vetted industry practitioners, software engineers, marketers, and founders to publish actionable, research-backed articles. Whether you are scaling a product, refining your craft, or building lasting daily habits, our editorial library helps you turn insight into execution.',
     ctaLabel: 'Explore More',
   },
   newsletter: {

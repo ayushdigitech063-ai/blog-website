@@ -62,7 +62,7 @@ export function applyPageSeoMeta(pageData, slug) {
   if (!pageData) return;
 
   const seo = pageData.seoMeta || pageData;
-  const title = seo.metaTitle || pageData.pageName || 'BlogSphere';
+  const title = seo.metaTitle || pageData.pageName || 'Blogs';
   const description = seo.metaDescription || '';
   const keywordsList = [
     ...(seo.focusKeyword ? [seo.focusKeyword] : []),

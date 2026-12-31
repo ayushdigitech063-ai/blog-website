@@ -12,6 +12,9 @@ import SubcategoryPage from '../pages/SubcategoryPage';
 import SubmitBlog from '../pages/SubmitBlog';
 import BlogDetail from '../pages/BlogDetail';
 import AuthorProfilePage from '../pages/AuthorProfilePage';
+import PrivacyPolicy from '../pages/PrivacyPolicy';
+import TermsAndConditions from '../pages/TermsAndConditions';
+import Disclaimer from '../pages/Disclaimer';
 import NotFound from '../pages/NotFound';
 import SuperAdminDashboard from '../pages/admin/SuperAdminDashboard';
 import UserManagement from '../pages/admin/UserManagement';
@@ -48,6 +51,9 @@ export default function AppRoutes() {
           <Route path="/submit-blog" element={<SubmitBlog />} />
           <Route path="/blog/:slug" element={<BlogDetail />} />
           <Route path="/authors/:slug" element={<AuthorProfilePage />} />
+          <Route path="/privacy-policy" element={<PrivacyPolicy />} />
+          <Route path="/terms-and-conditions" element={<TermsAndConditions />} />
+          <Route path="/disclaimer" element={<Disclaimer />} />
           <Route path="/:categorySlug" element={<CategoryPage />} />
           <Route path="/:categorySlug/:subcategorySlug" element={<SubcategoryPage />} />
           <Route path="*" element={<NotFound />} />

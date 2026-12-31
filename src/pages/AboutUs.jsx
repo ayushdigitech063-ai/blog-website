@@ -36,13 +36,13 @@ export default function AboutUs() {
         <Container>
           <div className="mx-auto max-w-3xl text-center">
             <span className="inline-block rounded-full bg-light-blue px-4 py-1 text-[length:var(--text-small)] font-semibold text-primary">
-              About BlogSphere
+              About Blogs
             </span>
             <h2 className="mt-3 text-[length:var(--text-page-mobile)] font-bold text-navy md:text-[length:var(--text-page)]">
               Built for Writers, Marketers &amp; Curious Readers
             </h2>
             <p className="mt-3 text-[length:var(--text-body)] text-muted">
-              BlogSphere is a modern publishing platform where industry experts publish research-backed guides, grow their organic authority, and reach global audiences.
+              Blogs is a modern publishing platform where industry experts publish research-backed guides, grow their organic authority, and reach global audiences.
             </p>
           </div>
 
@@ -78,7 +78,7 @@ export default function AboutUs() {
         <Container>
           <div className="mb-10 text-center">
             <h2 className="text-[length:var(--text-page-mobile)] font-bold text-navy md:text-[length:var(--text-page)]">
-              Why Choose BlogSphere
+              Why Choose Blogs
             </h2>
             <p className="mx-auto mt-2 max-w-2xl text-[length:var(--text-body)] text-muted">
               Everything you need to publish, optimize, and scale your content presence.

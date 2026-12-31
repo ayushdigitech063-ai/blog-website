@@ -35,7 +35,7 @@ export default function AboutDomain() {
             </p>
 
             <div className="w-full pt-2 sm:w-auto">
-              <Button href="#category-blogs" variant="primary" className="w-full justify-center rounded-lg px-6 py-3 sm:w-auto">
+              <Button to="/about-us" variant="primary" className="w-full justify-center rounded-lg px-6 py-3 sm:w-auto">
                 <span>{aboutDomain.ctaLabel}</span>
                 <FaArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>

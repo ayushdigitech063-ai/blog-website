@@ -1,6 +1,6 @@
 export const siteData = {
   brand: {
-    name: 'BlogSphere',
+    name: 'Blogs',
     tagline: 'Publish, Read & Grow',
   },
   contact: {
@@ -54,8 +54,9 @@ export const siteData = {
     },
     copyright: '© 2026 SumitDigitech. All rights reserved.',
     legalLinks: [
-      { label: 'Privacy Policy', to: '/#privacy' },
-      { label: 'Terms & Conditions', to: '/#terms' },
+      { label: 'Privacy Policy', to: '/privacy-policy' },
+      { label: 'Terms & Conditions', to: '/terms-and-conditions' },
+      { label: 'Disclaimer', to: '/disclaimer' },
     ],
   },
 };

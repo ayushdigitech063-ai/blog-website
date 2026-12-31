@@ -222,7 +222,7 @@ export default function BlogDetail() {
               {relatedBlogs.length > 0 && (
                 <div className="rounded-xl border border-border bg-white p-6 shadow-sm">
                   <h3 className="mb-4 text-[length:var(--text-card)] font-bold text-navy">
-                    Popular in {categoryName || 'BlogSphere'}
+                    Popular in {categoryName || 'Blogs'}
                   </h3>
                   <div className="flex flex-col divide-y divide-border">
                     {relatedBlogs.slice(0, 3).map((item) => (
