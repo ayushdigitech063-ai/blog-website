@@ -50,6 +50,11 @@ export const adminNavItems = [
     icon: 'banner',
   },
   {
+    label: 'Write for Us',
+    to: '/supper-admin/write-for-us',
+    icon: 'write',
+  },
+  {
     label: 'Settings',
     to: '/supper-admin/settings',
     icon: 'settings',

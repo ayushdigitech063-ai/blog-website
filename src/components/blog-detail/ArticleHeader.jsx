@@ -6,7 +6,9 @@ import {
   FaFacebookF,
   FaLink,
   FaLinkedinIn,
+  FaShare,
   FaUserCircle,
+  FaWhatsapp,
 } from 'react-icons/fa';
 import { FaXTwitter } from 'react-icons/fa6';
 
@@ -54,17 +56,17 @@ export default function ArticleHeader({ blog, categoryName }) {
         )}
       </div>
 
-      <h1 className="text-[length:var(--text-hero-mobile)] font-bold leading-tight tracking-tight text-navy md:text-[length:var(--text-hero)]">
+      <h1 className="text-[28px] font-bold leading-tight tracking-tight text-navy [overflow-wrap:anywhere] sm:text-4xl md:text-[length:var(--text-hero)]">
         {title}
       </h1>
 
       {blog.shortDescription && (
-        <p className="mt-4 max-w-prose text-[length:var(--text-body)] text-muted">
+        <p className="mt-4 max-w-prose text-[16px] leading-[1.7] text-muted [overflow-wrap:anywhere] md:text-[length:var(--text-body)]">
           {blog.shortDescription}
         </p>
       )}
 
-      <div className="my-6 flex flex-wrap items-center justify-between gap-4 border-y border-border py-4">
+      <div className="my-6 flex flex-col items-start justify-between gap-4 border-y border-border py-4 sm:flex-row sm:flex-wrap sm:items-center">
         <div className="flex items-center gap-3">
           {authorAvatar ? (
             <img
@@ -85,7 +87,7 @@ export default function ArticleHeader({ blog, categoryName }) {
               )}
             </div>
             {authorBio && (
-              <p className="line-clamp-1 text-[length:var(--text-small)] text-muted">
+              <p className="line-clamp-2 text-[length:var(--text-small)] text-muted">
                 {authorBio}
               </p>
             )}
@@ -96,10 +98,11 @@ export default function ArticleHeader({ blog, categoryName }) {
           <button
             type="button"
             onClick={handleCopyLink}
-            className="inline-flex cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-white px-3.5 py-2 text-[length:var(--text-small)] font-semibold text-navy transition-colors hover:border-primary hover:bg-light-blue hover:text-primary"
+            aria-label="Copy Link"
+            className="inline-flex min-h-[40px] cursor-pointer items-center gap-1.5 rounded-lg border border-border bg-white px-3.5 py-2 text-[length:var(--text-small)] font-semibold text-navy transition-colors hover:border-primary hover:bg-light-blue hover:text-primary"
           >
             <FaLink className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Copy Link</span>
+            <span className="hidden sm:inline">Copy Link</span>
           </button>
           <a
             href={`https://www.linkedin.com/sharing/share-offsite/?url=${encodeURIComponent(currentUrl)}`}
@@ -127,6 +130,15 @@ export default function ArticleHeader({ blog, categoryName }) {
             className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-navy transition-colors hover:border-primary hover:bg-light-blue hover:text-primary"
           >
             <FaXTwitter className="h-4 w-4" aria-hidden="true" />
+          </a>
+          <a
+            href={`https://wa.me/?text=${encodeURIComponent(`${title} ${currentUrl}`)}`}
+            target="_blank"
+            rel="noopener noreferrer"
+            aria-label="Share on WhatsApp"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-lg border border-border bg-white text-[#25D366] transition-colors hover:border-[#25D366] hover:bg-[#25D366]/10"
+          >
+            <FaShare className="h-4 w-4" aria-hidden="true" />
           </a>
         </div>
       </div>

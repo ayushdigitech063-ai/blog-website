@@ -245,7 +245,7 @@ export default function BlogForm({ onSeoChange }) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit} noValidate className="space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="min-w-0 space-y-5">
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <div>
             <label
@@ -622,7 +622,10 @@ export default function BlogForm({ onSeoChange }) {
               htmlFor="guest-image"
               className="mb-1.5 block text-[length:var(--text-small)] font-semibold text-navy"
             >
-              Upload Image <span className="text-primary">*</span>
+              Upload Image <span className="text-primary">*</span>{' '}
+              <span className="font-normal text-muted">
+                (Recommended Size: 1200 × 630 px (1.91:1 ratio))
+              </span>
             </label>
             <label
               htmlFor="guest-image"
@@ -649,30 +652,6 @@ export default function BlogForm({ onSeoChange }) {
             )}
           </div>
 
-          <div>
-            <label
-              htmlFor="guest-image-size"
-              className="mb-1.5 block text-[length:var(--text-small)] font-semibold text-navy"
-            >
-              Image Size
-            </label>
-            <select
-              id="guest-image-size"
-              value={form.imageSize}
-              onChange={handleChange('imageSize')}
-              className="w-full rounded-lg border border-border bg-white px-3.5 py-2.5 text-[length:var(--text-small)] text-navy focus:border-primary focus:outline-none"
-            >
-              <option value="original">Original</option>
-              <option value="small">Small (400px)</option>
-              <option value="medium">Medium (800px)</option>
-              <option value="large">Large (1200px)</option>
-            </select>
-            {errors.imageSize && (
-              <p className="mt-1 text-[length:var(--text-small)] text-red-600">
-                {errors.imageSize}
-              </p>
-            )}
-          </div>
         </div>
 
         <div className="space-y-3">
@@ -736,7 +715,7 @@ export default function BlogForm({ onSeoChange }) {
         </div>
 
         <div>
-          <label className="flex items-center gap-2.5 text-[length:var(--text-small)] text-navy">
+          <label className="flex cursor-pointer items-start gap-3 text-[length:var(--text-small)] text-navy">
             <input
               type="checkbox"
               required
@@ -745,7 +724,7 @@ export default function BlogForm({ onSeoChange }) {
                 setForm((prev) => ({ ...prev, agreed: e.target.checked }));
                 setErrors((prev) => ({ ...prev, agreed: undefined }));
               }}
-              className="h-4 w-4 rounded border-border accent-primary"
+              className="mt-0.5 h-6 w-6 shrink-0 rounded border-border accent-primary"
             />
             <span>
               I agree to the{' '}

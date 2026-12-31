@@ -24,6 +24,7 @@ import AdminUserEnquiry from '../pages/admin/AdminUserEnquiry';
 import ManageOffers from '../pages/admin/ManageOffers';
 import AdminSettings from '../pages/admin/AdminSettings';
 import AdminBannerSetting from '../pages/admin/AdminBannerSetting';
+import AdminWriteForUs from '../pages/admin/AdminWriteForUs';
 import ProfilePage from '../pages/admin/ProfilePage';
 import RoleLogin from '../pages/role/RoleLogin';
 import AuthorLogin from '../pages/role/AuthorLogin';
@@ -70,6 +71,7 @@ export default function AppRoutes() {
           <Route path="user-enquiry" element={<AdminUserEnquiry />} />
           <Route path="offers" element={<ManageOffers />} />
           <Route path="banners" element={<AdminBannerSetting />} />
+          <Route path="write-for-us" element={<AdminWriteForUs />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="profile" element={<ProfilePage role="super_admin" />} />
         </Route>
@@ -95,6 +97,7 @@ export default function AppRoutes() {
           <Route path="user-enquiry" element={<AdminUserEnquiry />} />
           <Route path="offers" element={<ManageOffers />} />
           <Route path="banners" element={<AdminBannerSetting />} />
+          <Route path="write-for-us" element={<AdminWriteForUs />} />
           <Route path="settings" element={<AdminSettings />} />
           <Route path="profile" element={<ProfilePage role="super_admin" />} />
         </Route>

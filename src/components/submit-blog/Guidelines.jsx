@@ -5,7 +5,7 @@ export default function Guidelines() {
   return (
     <section
       id="guidelines"
-      className="rounded-2xl border border-border bg-white p-6 shadow-sm"
+      className="h-full rounded-2xl border border-border bg-white p-4 shadow-sm sm:p-6"
     >
       <div className="mb-4 flex items-center gap-3">
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary text-white">

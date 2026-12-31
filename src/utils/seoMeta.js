@@ -69,8 +69,7 @@ export function applyPageSeoMeta(pageData, slug) {
     ...(Array.isArray(seo.secondaryKeywords) ? seo.secondaryKeywords : []),
   ].filter(Boolean);
   const keywords = keywordsList.join(', ');
-  const path = slug === 'home' ? '/' : `/${slug}`;
-  const canonicalUrl = `${window.location.origin}${path}`;
+  const canonicalUrl = `${window.location.origin}${window.location.pathname}`;
 
   document.title = `${title}`;
 

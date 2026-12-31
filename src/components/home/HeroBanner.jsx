@@ -134,15 +134,19 @@ export default function HeroBanner({ page }) {
               {hero.description}
             </p>
 
-            <div className="flex flex-wrap items-center gap-4 pt-2">
-              <Button href="#category-blogs" variant="primary" className="rounded-full px-6 py-3">
+            <div className="flex flex-col gap-3 pt-2 sm:flex-row sm:flex-wrap sm:items-center sm:gap-4">
+              <Button
+                href="#category-blogs"
+                variant="primary"
+                className="w-full justify-center rounded-full px-6 py-3 sm:w-auto"
+              >
                 <span>{hero.primaryCta.label}</span>
                 <FaArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
               </Button>
               <Button
                 to={hero.secondaryCta.to}
                 variant="outline-primary"
-                className="rounded-full border-navy/25 bg-white px-6 py-3 text-navy hover:border-primary hover:bg-light-blue"
+                className="w-full justify-center rounded-full border-navy/25 bg-white px-6 py-3 text-navy hover:border-primary hover:bg-light-blue sm:w-auto"
               >
                 <FaPlayCircle className="h-4 w-4 text-navy" aria-hidden="true" />
                 <span>{hero.secondaryCta.label}</span>
@@ -151,6 +155,14 @@ export default function HeroBanner({ page }) {
           </div>
 
           <div className="lg:col-span-6">
+            <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 md:hidden">
+              {[topCard, leftCard, rightCard, bottomCard]
+                .filter(Boolean)
+                .map((card, idx) => (
+                  <OrbitCard key={idx} card={card} />
+                ))}
+            </div>
+
             <div className="relative mx-auto hidden h-[460px] w-full max-w-[580px] items-center justify-center rounded-3xl md:flex lg:ml-auto lg:mr-0">
               <div className="absolute h-[380px] w-[380px] rounded-full border border-dashed border-white/55" />
               <div className="absolute h-[260px] w-[260px] rounded-full border border-white/35" />
