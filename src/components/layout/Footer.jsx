@@ -74,9 +74,9 @@ export default function Footer() {
             </p>
           </div>
           <Button
-            to={footer.ctaStrip.buttonTo}
+            href={`tel:${(siteInfo?.phoneNumbers?.[0] || '+91-8769668455').replace(/[^\d+]/g, '') || '+918769668455'}`}
             variant="outline"
-            className="shrink-0 rounded-full border-white text-white hover:bg-white hover:text-primary"
+            className="shrink-0 rounded-full border-white text-white"
           >
             {footer.ctaStrip.buttonLabel}
           </Button>
@@ -238,7 +238,7 @@ export default function Footer() {
               <Link
                 key={link.label}
                 to={link.to}
-                className="transition-colors hover:text-white"
+                className="transition-colors hover:text-primary-light"
               >
                 {link.label}
               </Link>

@@ -362,9 +362,7 @@ export default function AuthorSubmitBlog({
               toolbar:
                 'undo redo | blocks | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | removeformat',
               images_upload_handler: async (blobInfo) => {
-                const file = blobInfo.blob();
-                const res = await uploadEditorImage(file);
-                return res.url;
+                return uploadEditorImage(blobInfo.blob(), blobInfo.filename());
               },
             }}
           />

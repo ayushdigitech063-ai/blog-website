@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   FaBars,
   FaBookOpen,
@@ -8,12 +8,43 @@ import {
 } from 'react-icons/fa';
 import { Link } from 'react-router-dom';
 import { siteData } from '../../data/site';
+import { refreshAuthorSession } from '../../services/authorAuthService';
+import { getPublicSiteInfo } from '../../services/siteInfoService';
 import Button from '../ui/Button';
 import Container from '../ui/Container';
 
 export default function Header() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [phone, setPhone] = useState('+91-8769668455');
+  const [isAuthorLoggedIn, setIsAuthorLoggedIn] = useState(false);
   const { navigation } = siteData;
+
+  useEffect(() => {
+    let active = true;
+    getPublicSiteInfo()
+      .then((info) => {
+        if (active && info?.phoneNumbers?.[0]) {
+          setPhone(info.phoneNumbers[0]);
+        }
+      })
+      .catch(() => {});
+
+    if (localStorage.getItem('authorAccessToken')) {
+      refreshAuthorSession()
+        .then(() => {
+          if (active) setIsAuthorLoggedIn(true);
+        })
+        .catch(() => {
+          if (active) setIsAuthorLoggedIn(false);
+        });
+    }
+
+    return () => {
+      active = false;
+    };
+  }, []);
+
+  const callHref = `tel:${phone.replace(/[^\d+]/g, '') || '+918769668455'}`;
 
   return (
     <>
@@ -38,19 +69,30 @@ export default function Header() {
               <Link
                 key={link.label}
                 to={link.to}
-                className={`text-[length:var(--text-small)] transition-all hover:text-primary ${
+                className={`text-[length:var(--text-small)] transition-all duration-300 ${
                   isOffers
-                    ? 'inline-flex items-center gap-1.5 rounded-full bg-light-blue px-3 py-1 font-bold text-primary ring-1 ring-primary/25 hover:bg-primary/10'
-                    : 'font-semibold text-navy'
+                    ? 'group relative inline-flex items-center gap-1.5 overflow-hidden rounded-full bg-gradient-to-r from-primary via-blue-600 to-indigo-600 px-3.5 py-1.5 font-bold text-white shadow-md shadow-primary/30 ring-1 ring-primary/40 hover:-translate-y-0.5 hover:shadow-lg hover:shadow-primary/40'
+                    : 'font-semibold text-navy hover:text-primary'
                 }`}
               >
                 {isOffers && (
-                  <span className="relative flex h-2 w-2" aria-hidden="true">
-                    <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                    <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                  <>
+                    <span
+                      className="pointer-events-none absolute inset-0 -translate-x-full bg-gradient-to-r from-transparent via-white/30 to-transparent transition-transform duration-700 group-hover:translate-x-full"
+                      aria-hidden="true"
+                    />
+                    <span className="relative flex h-2 w-2" aria-hidden="true">
+                      <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-80" />
+                      <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
+                    </span>
+                  </>
+                )}
+                <span className="relative">{link.label}</span>
+                {isOffers && (
+                  <span className="relative rounded-full bg-white px-1.5 py-0.5 text-[9px] font-extrabold uppercase leading-none tracking-wider text-primary animate-pulse">
+                    Hot
                   </span>
                 )}
-                {link.label}
               </Link>
             );
           })}
@@ -58,16 +100,20 @@ export default function Header() {
 
         <div className="hidden items-center gap-3 lg:flex">
           <Button
-            to={navigation.bookCall.to}
+            href={callHref}
             variant="outline-primary"
             className="rounded-full border-navy/25 text-navy hover:border-primary hover:bg-primary/5"
           >
             <FaPhoneAlt className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{navigation.bookCall.label}</span>
           </Button>
-          <Button to={navigation.cta.to} variant="primary" className="rounded-full">
+          <Button
+            to={isAuthorLoggedIn ? '/author/dashboard' : navigation.cta.to}
+            variant="primary"
+            className="rounded-full"
+          >
             <FaPaperPlane className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>{navigation.cta.label}</span>
+            <span>{isAuthorLoggedIn ? 'Dashboard' : navigation.cta.label}</span>
           </Button>
         </div>
 
@@ -111,26 +157,31 @@ export default function Header() {
                     key={link.label}
                     to={link.to}
                     onClick={() => setMobileOpen(false)}
-                    className={`py-2.5 text-[length:var(--text-body)] hover:text-primary ${
+                    className={`py-2.5 text-[length:var(--text-body)] transition-all duration-300 ${
                       isOffers
-                        ? 'inline-flex w-fit items-center gap-2 rounded-full bg-light-blue px-3.5 py-1.5 font-bold text-primary ring-1 ring-primary/25'
-                        : 'block font-medium text-navy'
+                        ? 'group relative inline-flex w-fit items-center gap-2 overflow-hidden rounded-full bg-gradient-to-r from-primary via-blue-600 to-indigo-600 px-4 py-1.5 font-bold text-white shadow-md shadow-primary/30 ring-1 ring-primary/40'
+                        : 'block font-medium text-navy hover:text-primary'
                     }`}
                   >
                     {isOffers && (
                       <span className="relative flex h-2 w-2" aria-hidden="true">
-                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-75" />
-                        <span className="relative inline-flex h-2 w-2 rounded-full bg-primary" />
+                        <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-white opacity-80" />
+                        <span className="relative inline-flex h-2 w-2 rounded-full bg-white" />
                       </span>
                     )}
-                    {link.label}
+                    <span className="relative">{link.label}</span>
+                    {isOffers && (
+                      <span className="relative rounded-full bg-white px-1.5 py-0.5 text-[9px] font-extrabold uppercase leading-none tracking-wider text-primary animate-pulse">
+                        Hot
+                      </span>
+                    )}
                   </Link>
                 );
               })}
 
               <div className="flex flex-col gap-2.5 pt-4">
                 <Button
-                  to={navigation.bookCall.to}
+                  href={callHref}
                   variant="outline-primary"
                   className="w-full rounded-full"
                   onClick={() => setMobileOpen(false)}
@@ -139,13 +190,13 @@ export default function Header() {
                   <span>{navigation.bookCall.label}</span>
                 </Button>
                 <Button
-                  to={navigation.cta.to}
+                  to={isAuthorLoggedIn ? '/author/dashboard' : navigation.cta.to}
                   variant="primary"
                   className="w-full rounded-full"
                   onClick={() => setMobileOpen(false)}
                 >
                   <FaPaperPlane className="h-3.5 w-3.5" aria-hidden="true" />
-                  <span>{navigation.cta.label}</span>
+                  <span>{isAuthorLoggedIn ? 'Dashboard' : navigation.cta.label}</span>
                 </Button>
               </div>
             </div>

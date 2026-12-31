@@ -65,15 +65,13 @@ export default function SuperAdminSidebar({ isOpen, onClose }) {
       >
         <div className="flex h-20 items-center justify-between border-b border-white/10 px-6">
           <Link
-            to="/supper-admin/dashboard"
+            to="/"
             className="flex items-center gap-2.5 text-[length:var(--text-card)] font-bold text-white"
           >
             <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
               <FaBookOpen className="h-4 w-4" aria-hidden="true" />
             </span>
-            <span>
-              Blog<span className="text-primary-light">Sphere</span>
-            </span>
+            <span>Blogs</span>
           </Link>
 
           <button

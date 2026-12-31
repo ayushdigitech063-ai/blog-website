@@ -54,7 +54,7 @@ export default function RoleLayout({ role }) {
   }
 
   return (
-    <div className="flex min-h-screen bg-background text-navy">
+    <div className="flex min-h-screen overflow-x-clip bg-background text-navy">
       <RoleSidebar
         role={role}
         isOpen={sidebarOpen}

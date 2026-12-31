@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { useCategories } from '../hooks/useCategories';
 import { listPublicBlogs } from '../services/blogService';
+import { applyPageSeoMeta } from '../utils/seoMeta';
 import Container from '../components/ui/Container';
 import BlogCard from '../components/home/BlogCard';
 
@@ -20,6 +21,17 @@ export default function CategoryPage() {
     'Explore expert articles, practical guides, and actionable insights in this category.';
 
   useEffect(() => {
+    window.scrollTo(0, 0);
+    applyPageSeoMeta(
+      {
+        pageName: categoryName,
+        seoMeta: activeCat?.seoMeta || {
+          metaTitle: categoryName,
+          metaDescription: categoryDescription,
+        },
+      },
+      categorySlug
+    );
     let active = true;
 
     async function loadBlogs() {

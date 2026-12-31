@@ -128,7 +128,7 @@ export default function BecomeAnAuthor({ showHero = true }) {
               </h1>
               <p className="mt-2 text-sm text-text-secondary sm:text-base">
                 Apply for an author account to publish and manage your articles on
-                BlogSphere.
+                Blogs.
               </p>
             </div>
           )}

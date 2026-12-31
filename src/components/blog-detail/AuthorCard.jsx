@@ -16,13 +16,25 @@ export default function AuthorCard({ blog }) {
     : '';
   const authorBio =
     blog.author?.bio ||
-    'Contributing writer sharing practical insights, research, and guides on BlogSphere.';
+    'Contributing writer sharing practical insights, research, and guides on Blogs.';
   const authorAvatar = blog.author?.avatar || '';
   const isVerified = Boolean(blog.author?.isVerified);
 
   return (
     <div className="flex flex-col items-start gap-5 rounded-xl border border-border bg-background p-6 sm:flex-row sm:items-center">
-      {authorAvatar ? (
+      {authorSlug ? (
+        <Link to={`/authors/${authorSlug}`} className="shrink-0">
+          {authorAvatar ? (
+            <img
+              src={authorAvatar}
+              alt={authorName}
+              className="h-16 w-16 rounded-full border border-border object-cover"
+            />
+          ) : (
+            <FaUserCircle className="h-16 w-16 text-primary" aria-hidden="true" />
+          )}
+        </Link>
+      ) : authorAvatar ? (
         <img
           src={authorAvatar}
           alt={authorName}
