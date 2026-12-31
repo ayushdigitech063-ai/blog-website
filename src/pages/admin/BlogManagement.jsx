@@ -7,14 +7,14 @@ import Button from '../../components/ui/Button';
 import Loader from '../../components/ui/Loader';
 import { listAdminBlogs, softDeleteBlog } from '../../services/blogService';
 
-export default function BlogManagement({ canDelete = false }) {
+export default function BlogManagement({ canDelete = false, onlyDrafts = false }) {
   const { pathname } = useLocation();
   const navigate = useNavigate();
   const [blogs, setBlogs] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const [statusFilter, setStatusFilter] = useState(onlyDrafts ? 'draft' : '');
   const [deletingId, setDeletingId] = useState(null);
 
   const [modalOpen, setModalOpen] = useState(false);
@@ -24,8 +24,9 @@ export default function BlogManagement({ canDelete = false }) {
     try {
       setLoading(true);
       setError('');
+      const activeStatus = onlyDrafts ? 'draft' : statusFilter;
       const data = await listAdminBlogs({
-        ...(statusFilter ? { status: statusFilter } : {}),
+        ...(activeStatus ? { status: activeStatus } : {}),
         ...(search.trim() ? { search: search.trim() } : {}),
       });
       const list = Array.isArray(data) ? data : data.blogs || data.items || [];
@@ -37,7 +38,7 @@ export default function BlogManagement({ canDelete = false }) {
     } finally {
       setLoading(false);
     }
-  }, [statusFilter, search]);
+  }, [onlyDrafts, statusFilter, search]);
 
   useEffect(() => {
     loadBlogs();
@@ -123,15 +124,17 @@ export default function BlogManagement({ canDelete = false }) {
             />
           </div>
 
-          <select
-            value={statusFilter}
-            onChange={(e) => setStatusFilter(e.target.value)}
-            className="rounded-lg border border-border bg-background px-3.5 py-2 text-[length:var(--text-small)] text-navy focus:border-primary focus:bg-white focus:outline-none"
-          >
-            <option value="">All Statuses</option>
-            <option value="published">Published</option>
-            <option value="draft">Draft</option>
-          </select>
+          {!onlyDrafts && (
+            <select
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+              className="rounded-lg border border-border bg-background px-3.5 py-2 text-[length:var(--text-small)] text-navy focus:border-primary focus:bg-white focus:outline-none"
+            >
+              <option value="">All Statuses</option>
+              <option value="published">Published</option>
+              <option value="draft">Draft</option>
+            </select>
+          )}
         </div>
 
         {loading && (

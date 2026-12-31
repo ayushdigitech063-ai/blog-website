@@ -71,6 +71,7 @@ export default function AppRoutes() {
           <Route path="users" element={<UserManagement isSuperAdmin />} />
           <Route path="inactive-users" element={<InactiveUsers isSuperAdmin />} />
           <Route path="blogs" element={<BlogManagement canDelete />} />
+          <Route path="draft-blogs" element={<BlogManagement canDelete onlyDrafts />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="subcategories" element={<AdminSubCategories isSuperAdmin />} />
           <Route path="blog-enquiry" element={<AdminBlogEnquiry />} />
@@ -97,6 +98,7 @@ export default function AppRoutes() {
           <Route path="users" element={<UserManagement />} />
           <Route path="inactive-users" element={<InactiveUsers />} />
           <Route path="blogs" element={<BlogManagement canDelete />} />
+          <Route path="draft-blogs" element={<BlogManagement canDelete onlyDrafts />} />
           <Route path="categories" element={<AdminCategories />} />
           <Route path="subcategories" element={<AdminSubCategories isSuperAdmin />} />
           <Route path="blog-enquiry" element={<AdminBlogEnquiry />} />
@@ -121,6 +123,7 @@ export default function AppRoutes() {
             }
           />
           <Route path="blogs" element={<BlogManagement canDelete={false} />} />
+          <Route path="draft-blogs" element={<BlogManagement canDelete={false} onlyDrafts />} />
           <Route path="post-blog" element={<AuthorSubmitBlog />} />
           <Route path="metadata" element={<EditorMetadata />} />
           <Route path="profile" element={<ProfilePage role="seo_manager" />} />
@@ -139,6 +142,7 @@ export default function AppRoutes() {
             }
           />
           <Route path="blogs" element={<BlogManagement canDelete={false} />} />
+          <Route path="draft-blogs" element={<BlogManagement canDelete={false} onlyDrafts />} />
           <Route path="submit-blog" element={<AuthorSubmitBlog />} />
           <Route path="profile" element={<ProfilePage role="author" />} />
         </Route>
