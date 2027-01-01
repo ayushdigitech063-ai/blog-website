@@ -69,7 +69,7 @@ export default function CategoryNav() {
     }
     closeTimerRef.current = setTimeout(() => {
       setOpenId(null);
-    }, 200);
+    }, 350);
   };
 
   const toggleCategory = (id) => {
@@ -199,7 +199,16 @@ export default function CategoryNav() {
             : [];
         if (!activeCat || subs.length === 0) return null;
         return (
-          <div className="border-t border-white/15 bg-white text-navy shadow-lg md:hidden">
+          <div
+            className="border-t border-white/15 bg-white text-navy shadow-lg md:hidden"
+            onMouseEnter={() => {
+              if (closeTimerRef.current) {
+                clearTimeout(closeTimerRef.current);
+                closeTimerRef.current = null;
+              }
+            }}
+            onMouseLeave={handleMouseLeave}
+          >
             <Container className="py-2">
               <Link
                 to={`/${activeCat.slug}`}
