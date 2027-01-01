@@ -77,10 +77,9 @@ export default function RoleSidebar({ role, isOpen, onClose }) {
             to="/"
             className="flex items-center gap-2.5 text-[length:var(--text-card)] font-bold text-white"
           >
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary text-white">
-              <FaBookOpen className="h-4 w-4" aria-hidden="true" />
+            <span className="inline-flex rounded-lg bg-white px-2 py-1">
+              <img src="/logo.png" alt="Blogs" className="h-8 w-auto object-contain" />
             </span>
-            <span>Blogs</span>
           </Link>
 
           <button

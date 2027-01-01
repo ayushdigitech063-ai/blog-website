@@ -52,14 +52,9 @@ export default function Header() {
       <Container className="flex h-16 items-center justify-between gap-4 lg:h-20">
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-[length:var(--text-section)] font-bold tracking-tight text-navy"
+          className="flex items-center gap-2 text-[length:var(--text-section)] font-bold tracking-tight text-navy lg:gap-2.5"
         >
-          <span className="flex h-10 w-10 items-center justify-center rounded-lg bg-primary text-white">
-            <FaBookOpen className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span>
-            Blogs
-          </span>
+          <img src="/logo.png" alt="Blogs" className="h-8 w-auto object-contain sm:h-9 lg:h-10" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">

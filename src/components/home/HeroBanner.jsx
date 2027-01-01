@@ -91,7 +91,7 @@ export default function HeroBanner({ page }) {
   const bottomCard = apiStats?.[3] ? { ...stats.orbitCards[2], ...apiStats[3] } : stats.orbitCards[2];
 
   return (
-    <section className="relative overflow-hidden pb-16 pt-10 lg:min-h-[540px] lg:pb-20 lg:pt-12">
+    <section className="relative overflow-hidden pb-10 pt-6 sm:pb-12 sm:pt-8 lg:min-h-[540px] lg:pb-20 lg:pt-12">
       <div
         className="pointer-events-none absolute inset-0 origin-top-left scale-[1.06] bg-cover bg-left-top"
         style={{ backgroundImage: `url(${bgUrl})` }}
@@ -103,8 +103,8 @@ export default function HeroBanner({ page }) {
       />
 
       <Container className="relative z-10">
-        <div className="grid grid-cols-1 items-center gap-12 lg:grid-cols-12">
-          <div className="space-y-6 lg:col-span-6">
+        <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12 lg:gap-12">
+          <div className="space-y-4 sm:space-y-5 lg:col-span-6 lg:space-y-6">
             <span className="inline-flex items-center gap-2 rounded-full border border-border bg-white px-4 py-1.5 text-[length:var(--text-small)] font-semibold text-primary shadow-xs">
               <FaFileAlt className="h-3.5 w-3.5 text-primary" aria-hidden="true" />
               <span>{hero.pill}</span>

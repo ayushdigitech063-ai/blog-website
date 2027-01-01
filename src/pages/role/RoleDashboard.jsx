@@ -184,17 +184,18 @@ export default function RoleDashboard({ role = 'author', roleTitle, description 
             ) : (
               <div className="divide-y divide-border">
                 {recentBlogs.map((blog) => (
-                  <div
+                  <Link
                     key={blog._id}
-                    className="flex flex-wrap items-center justify-between gap-3 py-3 text-[length:var(--text-small)]"
+                    to={`/blog/${blog.slug || blog._id}`}
+                    className="flex flex-wrap items-center justify-between gap-3 py-3 text-[length:var(--text-small)] transition-colors hover:bg-background/60"
                   >
-                    <span className="font-semibold text-navy">
+                    <span className="font-semibold text-navy hover:text-primary">
                       {blog.title || blog.seoTitle || 'Untitled'}
                     </span>
                     <span className="rounded-full bg-light-blue px-2.5 py-0.5 font-medium capitalize text-primary">
                       {blog.status || 'draft'}
                     </span>
-                  </div>
+                  </Link>
                 ))}
               </div>
             )}

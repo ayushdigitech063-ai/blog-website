@@ -77,9 +77,9 @@ export default function RoleLogin() {
         <div className="mb-6 text-center">
           <Link
             to="/"
-            className="mx-auto mb-4 inline-flex h-11 w-11 items-center justify-center rounded-xl bg-primary text-white"
+            className="mx-auto mb-4 inline-flex items-center justify-center"
           >
-            <FaBookOpen className="h-5 w-5" aria-hidden="true" />
+            <img src="/logo.png" alt="Blogs" className="h-11 w-auto object-contain" />
           </Link>
           <h1 className="text-[length:var(--text-section)] font-bold text-navy">
             Team Sign In
