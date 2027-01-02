@@ -42,7 +42,7 @@ export default function AuthorLogin() {
             to="/"
             className="mx-auto mb-4 inline-flex items-center justify-center"
           >
-            <img src="/logo.png" alt="Blogs" className="h-11 w-auto object-contain" />
+            <img src="/logo.png" alt="Blogs" className="h-28 w-56 object-contain contrast-110 brightness-105" />
           </Link>
         
           <h1 className="text-[length:var(--text-section)] font-bold text-navy">
