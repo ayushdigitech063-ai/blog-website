@@ -77,8 +77,8 @@ export default function RoleSidebar({ role, isOpen, onClose }) {
             to="/"
             className="flex items-center gap-2.5 text-[length:var(--text-card)] font-bold text-white"
           >
-            <span className="inline-flex rounded-lg bg-white px-2 py-1">
-              <img src="/logo.png" alt="Blogs" className="h-8 w-auto object-contain" />
+            <span className="inline-flex overflow-hidden rounded-lg bg-white">
+              <img src="/logo.png" alt="Blogs" className="h-16 w-auto object-contain contrast-110 brightness-105" />
             </span>
           </Link>
 

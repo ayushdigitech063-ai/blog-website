@@ -90,8 +90,8 @@ export default function Footer() {
               to="/"
               className="inline-flex items-center gap-2.5 text-[length:var(--text-section)] font-bold text-white"
             >
-              <span className="inline-flex rounded-lg bg-white px-2.5 py-1">
-                <img src="/logo.png" alt="Blogs" className="h-8 w-auto object-contain" />
+              <span className="inline-flex overflow-hidden rounded-lg bg-white">
+                <img src="/logo.png" alt="Blogs" className="h-20 w-auto object-contain contrast-110 brightness-105" />
               </span>
             </Link>
             <p className="text-[length:var(--text-small)] text-white/75">

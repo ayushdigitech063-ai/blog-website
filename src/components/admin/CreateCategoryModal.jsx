@@ -343,6 +343,9 @@ export default function CreateCategoryModal({
                 placeholder="Category Meta Title (max 70 chars)"
                 className={inputClass}
               />
+              <p className="mt-1 text-right text-xs text-muted">
+                {form.seoMeta.metaTitle.length} / 60
+              </p>
               {formErrors['seoMeta.metaTitle'] && (
                 <p className="mt-1 text-[length:var(--text-small)] text-red-600">
                   {formErrors['seoMeta.metaTitle']}
@@ -367,6 +370,9 @@ export default function CreateCategoryModal({
                 placeholder="Category Meta Description (max 160 chars)"
                 className={inputClass}
               />
+              <p className="mt-1 text-right text-xs text-muted">
+                {form.seoMeta.metaDescription.length} / 160
+              </p>
               {formErrors['seoMeta.metaDescription'] && (
                 <p className="mt-1 text-[length:var(--text-small)] text-red-600">
                   {formErrors['seoMeta.metaDescription']}
@@ -405,6 +411,9 @@ export default function CreateCategoryModal({
                   placeholder="Subcategory Meta Title (max 70)"
                   className={inputClass}
                 />
+                <p className="mt-1 text-right text-xs text-muted">
+                  {subMetaTitle.length} / 60
+                </p>
                 <input
                   type="text"
                   maxLength={160}
@@ -413,6 +422,9 @@ export default function CreateCategoryModal({
                   placeholder="Subcategory Meta Description (max 160)"
                   className={inputClass}
                 />
+                <p className="mt-1 text-right text-xs text-muted">
+                  {subMetaDesc.length} / 160
+                </p>
               </div>
               <div className="flex items-center justify-between">
                 <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-navy">

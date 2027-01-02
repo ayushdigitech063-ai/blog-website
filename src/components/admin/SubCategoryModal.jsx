@@ -168,6 +168,9 @@ export default function SubCategoryModal({
                 placeholder="Meta Title (max 70 chars)"
                 className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-dark-navy focus:border-primary focus:outline-none"
               />
+              <p className="mt-1 text-right text-xs text-muted">
+                {metaTitle.length} / 60
+              </p>
             </div>
             <div>
               <textarea
@@ -178,6 +181,9 @@ export default function SubCategoryModal({
                 placeholder="Meta Description (max 160 chars)"
                 className="w-full rounded-lg border border-border bg-white px-3 py-2 text-sm text-dark-navy focus:border-primary focus:outline-none"
               />
+              <p className="mt-1 text-right text-xs text-muted">
+                {metaDescription.length} / 160
+              </p>
             </div>
           </div>
 

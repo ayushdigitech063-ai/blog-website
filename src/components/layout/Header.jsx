@@ -54,7 +54,7 @@ export default function Header() {
           to="/"
           className="flex items-center gap-2 text-[length:var(--text-section)] font-bold tracking-tight text-navy lg:gap-2.5"
         >
-          <img src="/logo.png" alt="Blogs" className="h-8 w-auto object-contain sm:h-9 lg:h-10" />
+          <img src="/logo.png" alt="Blogs" className="h-16 w-auto max-h-full object-contain contrast-110 brightness-105 sm:h-[72px] lg:h-[80px]" />
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">

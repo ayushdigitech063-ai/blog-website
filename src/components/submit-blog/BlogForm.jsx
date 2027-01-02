@@ -1,7 +1,8 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import toast from 'react-hot-toast';
 import { Editor } from '@tinymce/tinymce-react';
 import {
+  FaChevronDown,
   FaCloudUploadAlt,
   FaEdit,
   FaEnvelope,
@@ -24,6 +25,24 @@ import SubmissionSuccessModal from './SubmissionSuccessModal';
 
 export default function BlogForm({ onSeoChange }) {
   const [categories, setCategories] = useState([]);
+  const [selectedCategories, setSelectedCategories] = useState([]);
+  const [catDropdownOpen, setCatDropdownOpen] = useState(false);
+  const [subDropdownOpen, setSubDropdownOpen] = useState(false);
+  const catDropdownRef = useRef(null);
+  const subDropdownRef = useRef(null);
+
+  useEffect(() => {
+    function handleOutsideClick(e) {
+      if (catDropdownRef.current && !catDropdownRef.current.contains(e.target)) {
+        setCatDropdownOpen(false);
+      }
+      if (subDropdownRef.current && !subDropdownRef.current.contains(e.target)) {
+        setSubDropdownOpen(false);
+      }
+    }
+    document.addEventListener('mousedown', handleOutsideClick);
+    return () => document.removeEventListener('mousedown', handleOutsideClick);
+  }, []);
   const [form, setForm] = useState({
     name: '',
     email: '',
@@ -93,10 +112,46 @@ export default function BlogForm({ onSeoChange }) {
     onSeoChange?.(seoResult);
   }, [seoResult, onSeoChange]);
 
-  const selectedCategoryObj = categories.find((c) => c._id === form.category);
-  const subcategories = Array.isArray(selectedCategoryObj?.subCategories)
-    ? selectedCategoryObj.subCategories
-    : [];
+  const availableSubcategories = selectedCategories.flatMap((sel) => {
+    const catObj = categories.find((c) => c._id === sel.category);
+    const subs = Array.isArray(catObj?.subCategories) ? catObj.subCategories : [];
+    return subs.map((s) => ({ ...s, parentCategoryId: sel.category, parentCategoryName: catObj?.name }));
+  });
+
+  const toggleCategorySelection = (catId) => {
+    setSelectedCategories((prev) => {
+      const exists = prev.some((item) => item.category === catId);
+      const next = exists
+        ? prev.filter((item) => item.category !== catId)
+        : [...prev, { category: catId, subcategories: [] }];
+      setForm((f) => ({
+        ...f,
+        category: next[0]?.category || '',
+        subcategory: next[0]?.subcategories?.[0] || '',
+      }));
+      return next;
+    });
+    setErrors((prev) => ({ ...prev, category: undefined }));
+  };
+
+  const toggleSubcategorySelection = (parentCatId, subId) => {
+    setSelectedCategories((prev) => {
+      const next = prev.map((item) => {
+        if (item.category !== parentCatId) return item;
+        const hasSub = item.subcategories.includes(subId);
+        return {
+          ...item,
+          subcategories: hasSub
+            ? item.subcategories.filter((id) => id !== subId)
+            : [...item.subcategories, subId],
+        };
+      });
+      const firstSub = next.flatMap((i) => i.subcategories)[0] || '';
+      setForm((f) => ({ ...f, subcategory: firstSub }));
+      return next;
+    });
+    setErrors((prev) => ({ ...prev, subcategory: undefined }));
+  };
 
   const handleChange = (field) => (e) => {
     const value = e.target.value;
@@ -158,15 +213,7 @@ export default function BlogForm({ onSeoChange }) {
       formData.append('name', form.name.trim());
       formData.append('email', form.email.trim());
       formData.append('phone', form.phone.trim());
-      formData.append(
-        'categories',
-        JSON.stringify([
-          {
-            category: form.category,
-            subcategories: form.subcategory ? [form.subcategory] : [],
-          },
-        ])
-      );
+      formData.append('categories', JSON.stringify(selectedCategories));
       formData.append('shortDescription', form.shortDescription.trim());
       formData.append('content', form.content);
       formData.append('title', form.title.trim());
@@ -330,11 +377,8 @@ export default function BlogForm({ onSeoChange }) {
         </div>
 
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-          <div>
-            <label
-              htmlFor="guest-category"
-              className="mb-1.5 block text-[length:var(--text-small)] font-semibold text-navy"
-            >
+          <div ref={catDropdownRef} className="relative">
+            <label className="mb-1.5 block text-[length:var(--text-small)] font-semibold text-navy">
               Category <span className="text-primary">*</span>
             </label>
             <div className="relative">
@@ -342,31 +386,62 @@ export default function BlogForm({ onSeoChange }) {
                 className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
                 aria-hidden="true"
               />
-              <select
-                id="guest-category"
-                required
-                value={form.category}
-                onChange={handleChange('category')}
-                className={inputBaseClass}
+              <button
+                type="button"
+                onClick={() => {
+                  setCatDropdownOpen((p) => !p);
+                  setSubDropdownOpen(false);
+                }}
+                className={`${inputBaseClass} flex cursor-pointer items-center justify-between gap-2 text-left transition-colors hover:border-primary/60`}
               >
-                <option value="">Select category</option>
-                {categories.map((cat) => (
-                  <option key={cat._id} value={cat._id}>
-                    {cat.name}
-                  </option>
-                ))}
-              </select>
+                <span className="truncate">
+                  {selectedCategories.length > 0
+                    ? categories
+                        .filter((c) => selectedCategories.some((s) => s.category === c._id))
+                        .map((c) => c.name)
+                        .join(', ')
+                    : 'Select category'}
+                </span>
+                <FaChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 text-muted transition-transform duration-200 ${
+                    catDropdownOpen ? 'rotate-180 text-primary' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+              {catDropdownOpen && (
+                <div className="absolute z-20 mt-1.5 max-h-60 w-full overflow-y-auto rounded-xl border border-border bg-white p-1.5 shadow-xl ring-1 ring-black/5">
+                  {categories.map((cat) => {
+                    const isSelected = selectedCategories.some((c) => c.category === cat._id);
+                    return (
+                      <label
+                        key={cat._id}
+                        className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[length:var(--text-small)] transition-colors ${
+                          isSelected
+                            ? 'bg-primary/5 font-semibold text-primary'
+                            : 'text-navy hover:bg-background'
+                        }`}
+                      >
+                        <input
+                          type="checkbox"
+                          checked={isSelected}
+                          onChange={() => toggleCategorySelection(cat._id)}
+                          className="h-4 w-4 rounded border-border accent-primary"
+                        />
+                        <span className="truncate">{cat.name}</span>
+                      </label>
+                    );
+                  })}
+                </div>
+              )}
             </div>
             {errors.category && (
               <p className="mt-1 text-[length:var(--text-small)] text-red-600">{errors.category}</p>
             )}
           </div>
 
-          <div>
-            <label
-              htmlFor="guest-subcategory"
-              className="mb-1.5 block text-[length:var(--text-small)] font-semibold text-navy"
-            >
+          <div ref={subDropdownRef} className="relative">
+            <label className="mb-1.5 block text-[length:var(--text-small)] font-semibold text-navy">
               Subcategory <span className="text-primary">*</span>
             </label>
             <div className="relative">
@@ -374,26 +449,75 @@ export default function BlogForm({ onSeoChange }) {
                 className="pointer-events-none absolute left-3.5 top-1/2 h-3.5 w-3.5 -translate-y-1/2 text-muted"
                 aria-hidden="true"
               />
-              <select
-                id="guest-subcategory"
-                required
-                disabled={!form.category}
-                value={form.subcategory}
-                onChange={handleChange('subcategory')}
-                className={`${inputBaseClass} disabled:cursor-not-allowed disabled:bg-background disabled:text-muted`}
+              <button
+                type="button"
+                disabled={!selectedCategories.length}
+                onClick={() => {
+                  setSubDropdownOpen((p) => !p);
+                  setCatDropdownOpen(false);
+                }}
+                className={`${inputBaseClass} flex cursor-pointer items-center justify-between gap-2 text-left transition-colors hover:border-primary/60 disabled:cursor-not-allowed disabled:bg-background disabled:text-muted`}
               >
-                <option value="">
-                  {form.category ? 'Select subcategory' : 'Select category first'}
-                </option>
-                {subcategories.map((sub) => (
-                  <option key={sub._id} value={sub._id}>
-                    {sub.name}
-                  </option>
-                ))}
-              </select>
+                <span className="truncate">
+                  {selectedCategories.some((s) => s.subcategories.length > 0)
+                    ? availableSubcategories
+                        .filter((sub) =>
+                          selectedCategories
+                            .find((c) => c.category === sub.parentCategoryId)
+                            ?.subcategories.includes(sub._id)
+                        )
+                        .map((sub) => sub.name)
+                        .join(', ')
+                    : selectedCategories.length
+                      ? 'Select subcategory'
+                      : 'Select category first'}
+                </span>
+                <FaChevronDown
+                  className={`h-3.5 w-3.5 shrink-0 text-muted transition-transform duration-200 ${
+                    subDropdownOpen ? 'rotate-180 text-primary' : ''
+                  }`}
+                  aria-hidden="true"
+                />
+              </button>
+              {subDropdownOpen && selectedCategories.length > 0 && (
+                <div className="absolute z-20 mt-1.5 max-h-60 w-full overflow-y-auto rounded-xl border border-border bg-white p-1.5 shadow-xl ring-1 ring-black/5">
+                  {availableSubcategories.length === 0 ? (
+                    <p className="px-3 py-2 text-xs text-muted">No subcategories available</p>
+                  ) : (
+                    availableSubcategories.map((sub) => {
+                      const parentSel = selectedCategories.find(
+                        (c) => c.category === sub.parentCategoryId
+                      );
+                      const isSelected = parentSel?.subcategories.includes(sub._id);
+                      return (
+                        <label
+                          key={`${sub.parentCategoryId}-${sub._id}`}
+                          className={`flex cursor-pointer items-center gap-2.5 rounded-lg px-3 py-2 text-[length:var(--text-small)] transition-colors ${
+                            isSelected
+                              ? 'bg-primary/5 font-semibold text-primary'
+                              : 'text-navy hover:bg-background'
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={Boolean(isSelected)}
+                            onChange={() =>
+                              toggleSubcategorySelection(sub.parentCategoryId, sub._id)
+                            }
+                            className="h-4 w-4 rounded border-border accent-primary"
+                          />
+                          <span className="truncate">{sub.name}</span>
+                        </label>
+                      );
+                    })
+                  )}
+                </div>
+              )}
             </div>
             {errors.subcategory && (
-              <p className="mt-1 text-[length:var(--text-small)] text-red-600">{errors.subcategory}</p>
+              <p className="mt-1 text-[length:var(--text-small)] text-red-600">
+                {errors.subcategory}
+              </p>
             )}
           </div>
         </div>
